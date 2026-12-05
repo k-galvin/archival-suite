@@ -2,7 +2,15 @@ import React from 'react';
 import { X, ArrowUpRight } from 'lucide-react';
 import './SuiteSwitcher.scss';
 
-export type SuiteAppId = 'home' | 'wardrobe' | 'guide' | 'travel' | 'recipes';
+export type SuiteAppId =
+  | 'home'
+  | 'wardrobe'
+  | 'guide'
+  | 'travel'
+  | 'recipes'
+  | 'beauty'
+  | 'cinema'
+  | 'books';
 
 export interface SuiteVolume {
   id: SuiteAppId;
@@ -46,6 +54,30 @@ export const ARCHIVAL_VOLUMES: SuiteVolume[] = [
     subtitle: 'Culinary & Kitchen Index',
     description: 'Personal recipe archive, cook mode, ingredient scaling, and culinary notes.',
     path: '/recipes',
+  },
+  {
+    id: 'beauty',
+    volume: 'VOL. 05',
+    name: 'Beauty',
+    subtitle: 'Vanity & Rituals',
+    description: 'Makeup, skincare, and hair inventory with daily & weekly routines.',
+    path: '/beauty',
+  },
+  {
+    id: 'cinema',
+    volume: 'VOL. 06',
+    name: 'Cinema',
+    subtitle: 'Film & Television Log',
+    description: 'Movies and TV shows watched, watching, and saved to watch.',
+    path: '/cinema',
+  },
+  {
+    id: 'books',
+    volume: 'VOL. 07',
+    name: 'Books',
+    subtitle: 'Personal Library & TBR',
+    description: 'Reading log, want-to-read shelf, ratings, notes, and favorite passages.',
+    path: '/books',
   },
 ];
 

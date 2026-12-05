@@ -24,6 +24,15 @@ const TravelApp = lazy(() =>
 const RecipesApp = lazy(() =>
   import('@recipes/index').then((m) => ({ default: m.RecipesApp || m.App }))
 );
+const BeautyApp = lazy(() =>
+  import('@beauty/index').then((m) => ({ default: m.BeautyApp || m.App }))
+);
+const CinemaApp = lazy(() =>
+  import('@cinema/index').then((m) => ({ default: m.CinemaApp || m.App }))
+);
+const BooksApp = lazy(() =>
+  import('@books/index').then((m) => ({ default: m.BooksApp || m.App }))
+);
 
 const PATH_TO_APP: Record<string, SuiteAppId> = {
   '/': 'home',
@@ -33,6 +42,11 @@ const PATH_TO_APP: Record<string, SuiteAppId> = {
   '/field-guide': 'guide',
   '/travel': 'travel',
   '/recipes': 'recipes',
+  '/beauty': 'beauty',
+  '/cinema': 'cinema',
+  '/movies': 'cinema',
+  '/books': 'books',
+  '/library': 'books',
 };
 
 const APP_TO_PATH: Record<SuiteAppId, string> = {
@@ -41,6 +55,9 @@ const APP_TO_PATH: Record<SuiteAppId, string> = {
   guide: '/guide',
   travel: '/travel',
   recipes: '/recipes',
+  beauty: '/beauty',
+  cinema: '/cinema',
+  books: '/books',
 };
 
 const getAppFromLocation = (): SuiteAppId => {
@@ -144,6 +161,9 @@ export const App: React.FC = () => {
           {activeApp === 'guide' && <FieldGuideApp embedded />}
           {activeApp === 'travel' && <TravelApp embedded />}
           {activeApp === 'recipes' && <RecipesApp embedded />}
+          {activeApp === 'beauty' && <BeautyApp embedded />}
+          {activeApp === 'cinema' && <CinemaApp embedded />}
+          {activeApp === 'books' && <BooksApp embedded />}
         </Suspense>
       </main>
 

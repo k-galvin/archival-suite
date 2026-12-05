@@ -9,6 +9,9 @@ const MOBILE_VOLUMES: { id: SuiteAppId; vol: string; label: string }[] = [
   { id: 'guide', vol: '02', label: 'Field Guide' },
   { id: 'travel', vol: '03', label: 'Travel' },
   { id: 'recipes', vol: '04', label: 'Recipes' },
+  { id: 'beauty', vol: '05', label: 'Beauty' },
+  { id: 'cinema', vol: '06', label: 'Cinema' },
+  { id: 'books', vol: '07', label: 'Books' },
 ];
 
 interface SuiteHomeViewProps {
@@ -83,6 +86,19 @@ export const SuiteHomeView: React.FC<SuiteHomeViewProps> = ({
 
         <button
           type="button"
+          className="spill-item item-book"
+          onClick={() => onSelectApp('books')}
+          onMouseEnter={() => setHoveredSection('Books')}
+          onMouseLeave={() => setHoveredSection(null)}
+          onFocus={() => setHoveredSection('Books')}
+          onBlur={() => setHoveredSection(null)}
+          aria-label="Open Books"
+        >
+          <img src="/home/book.png" alt="Real Estate by Deborah Levy" draggable={false} />
+        </button>
+
+        <button
+          type="button"
           className="spill-item item-passport"
           onClick={() => onSelectApp('travel')}
           onMouseEnter={() => setHoveredSection('Travel')}
@@ -96,6 +112,19 @@ export const SuiteHomeView: React.FC<SuiteHomeViewProps> = ({
 
         <button
           type="button"
+          className="spill-item item-ticket"
+          onClick={() => onSelectApp('cinema')}
+          onMouseEnter={() => setHoveredSection('Cinema')}
+          onMouseLeave={() => setHoveredSection(null)}
+          onFocus={() => setHoveredSection('Cinema')}
+          onBlur={() => setHoveredSection(null)}
+          aria-label="Open Cinema"
+        >
+          <img src="/home/ticket.png" alt="Vintage cinema ticket" draggable={false} />
+        </button>
+
+        <button
+          type="button"
           className="spill-item item-sunglasses"
           onClick={() => onSelectApp('wardrobe')}
           onMouseEnter={() => setHoveredSection('Wardrobe')}
@@ -105,6 +134,19 @@ export const SuiteHomeView: React.FC<SuiteHomeViewProps> = ({
           aria-label="Open Wardrobe"
         >
           <img src="/home/sunglasses.png" alt="A.KJAERBEDE Winnie Sunglasses" draggable={false} />
+        </button>
+
+        <button
+          type="button"
+          className="spill-item item-lipstick"
+          onClick={() => onSelectApp('beauty')}
+          onMouseEnter={() => setHoveredSection('Beauty')}
+          onMouseLeave={() => setHoveredSection(null)}
+          onFocus={() => setHoveredSection('Beauty')}
+          onBlur={() => setHoveredSection(null)}
+          aria-label="Open Beauty"
+        >
+          <img src="/home/lipstick.png" alt="Gold lipstick" draggable={false} />
         </button>
 
         <button

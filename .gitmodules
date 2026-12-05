@@ -10,3 +10,12 @@
 [submodule "apps/recipes"]
 	path = apps/recipes
 	url = https://github.com/k-galvin/recipe-app.git
+[submodule "apps/beauty"]
+	path = apps/beauty
+	url = https://github.com/k-galvin/beauty-app.git
+[submodule "apps/cinema"]
+	path = apps/cinema
+	url = https://github.com/k-galvin/cinema-app.git
+[submodule "apps/books"]
+	path = apps/books
+	url = https://github.com/k-galvin/books-app.git

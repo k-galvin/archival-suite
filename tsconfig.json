@@ -18,7 +18,10 @@
       "@travel/*": ["./apps/travel/src/*", "../travel-app/src/*"],
       "@closet/*": ["./apps/closet/src/*", "../closet-app/src/*"],
       "@field-guide/*": ["./apps/field-guide/src/*", "../field-guide/src/*"],
-      "@recipes/*": ["./apps/recipes/src/*", "../recipe-app/src/*"]
+      "@recipes/*": ["./apps/recipes/src/*", "../recipe-app/src/*"],
+      "@beauty/*": ["./apps/beauty/src/*", "../beauty-app/src/*"],
+      "@cinema/*": ["./apps/cinema/src/*", "../cinema-app/src/*"],
+      "@books/*": ["./apps/books/src/*", "../books-app/src/*"]
     }
   },
   "include": ["src", "packages"]
