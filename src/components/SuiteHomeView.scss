@@ -76,6 +76,11 @@
   aspect-ratio: 1200 / 820;
   flex-shrink: 0;
 
+  @media (max-width: 768px) {
+    width: min(640px, 138vw);
+    transform: translateX(-2%);
+  }
+
   .celia-bag-back,
   .celia-bag-front {
     position: absolute;
