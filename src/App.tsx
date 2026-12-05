@@ -123,16 +123,29 @@ export const App: React.FC = () => {
 
       {!isReadOnlyShare && (
         <div className="suite-mobile-bar">
-          <button
-            type="button"
-            className="suite-mobile-bar__brand"
-            onClick={() => setSwitcherOpen(true)}
-          >
-            <span className="suite-mobile-bar__dot" />
-            <span className="font-mono">ARCHIVAL</span>
-            <span className="suite-mobile-bar__vol font-mono">/ {activeMobileLabel}</span>
-            <Layers size={13} />
-          </button>
+          <div className="suite-mobile-bar__left">
+            <button
+              type="button"
+              className="suite-mobile-bar__brand"
+              onClick={() => navigateToApp('home')}
+              aria-label="Go to Archival Suite home"
+            >
+              <span className="suite-mobile-bar__dot" />
+              <span className="font-mono">ARCHIVAL</span>
+            </button>
+
+            <span className="suite-mobile-bar__sep font-mono" aria-hidden="true">/</span>
+
+            <button
+              type="button"
+              className="suite-mobile-bar__vol-btn font-mono"
+              onClick={() => setSwitcherOpen(true)}
+              aria-label="Switch Archival Volume"
+            >
+              <span>{activeMobileLabel}</span>
+              <Layers size={13} />
+            </button>
+          </div>
 
           <button
             type="button"
