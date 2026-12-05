@@ -62,12 +62,12 @@ body {
       .rec-topnav .rec-brand .rec-brand-sub,
       .bks-brand-sub,
       .cin-brand__sub {
-        font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif) !important;
-        font-size: 20px !important;
+        font-family: var(--font-mono, 'JetBrains Mono', monospace) !important;
+        font-size: 13px !important;
         font-weight: 700 !important;
-        letter-spacing: -0.02em !important;
+        letter-spacing: 0.18em !important;
         color: #1a1a1a !important;
-        text-transform: capitalize !important;
+        text-transform: uppercase !important;
         line-height: 1.1 !important;
       }
 
