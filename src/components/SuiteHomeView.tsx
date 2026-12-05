@@ -1,8 +1,15 @@
 import React, { useState } from 'react';
-import { Lock, CheckCircle2 } from 'lucide-react';
+import { Lock, CheckCircle2, ArrowUpRight } from 'lucide-react';
 import { Session } from '@supabase/supabase-js';
 import { SuiteAppId } from '@archival/ui';
 import './SuiteHomeView.scss';
+
+const MOBILE_VOLUMES: { id: SuiteAppId; vol: string; label: string }[] = [
+  { id: 'wardrobe', vol: '01', label: 'Wardrobe' },
+  { id: 'guide', vol: '02', label: 'Field Guide' },
+  { id: 'travel', vol: '03', label: 'Travel' },
+  { id: 'recipes', vol: '04', label: 'Recipes' },
+];
 
 interface SuiteHomeViewProps {
   session: Session | null;
@@ -37,6 +44,21 @@ export const SuiteHomeView: React.FC<SuiteHomeViewProps> = ({
           {session ? <CheckCircle2 size={14} className="text-accent" /> : <Lock size={14} />}
         </button>
       </div>
+
+      <nav className="suite-home-flatlay__mobile-index" aria-label="Archival Volumes">
+        {MOBILE_VOLUMES.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className="suite-home-flatlay__mobile-row"
+            onClick={() => onSelectApp(item.id)}
+          >
+            <span className="suite-home-flatlay__mobile-vol font-mono">{item.vol}</span>
+            <span className="suite-home-flatlay__mobile-label font-editorial">{item.label}</span>
+            <ArrowUpRight size={15} className="suite-home-flatlay__mobile-arrow" />
+          </button>
+        ))}
+      </nav>
 
       <div className="suite-home-flatlay__canvas">
         <img
