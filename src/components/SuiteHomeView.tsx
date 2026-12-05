@@ -6,12 +6,12 @@ import './SuiteHomeView.scss';
 
 const MOBILE_VOLUMES: { id: SuiteAppId; vol: string; label: string }[] = [
   { id: 'wardrobe', vol: '01', label: 'Wardrobe' },
-  { id: 'guide', vol: '02', label: 'Field Guide' },
-  { id: 'travel', vol: '03', label: 'Travel' },
-  { id: 'recipes', vol: '04', label: 'Recipes' },
-  { id: 'beauty', vol: '05', label: 'Beauty' },
+  { id: 'beauty', vol: '02', label: 'Beauty' },
+  { id: 'guide', vol: '03', label: 'Field Guide' },
+  { id: 'travel', vol: '04', label: 'Travel' },
+  { id: 'books', vol: '05', label: 'Books' },
   { id: 'cinema', vol: '06', label: 'Cinema' },
-  { id: 'books', vol: '07', label: 'Books' },
+  { id: 'recipes', vol: '07', label: 'Recipes' },
 ];
 
 interface SuiteHomeViewProps {
