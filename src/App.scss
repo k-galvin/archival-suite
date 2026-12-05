@@ -1,0 +1,133 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: var(--white, #ffffff);
+  color: var(--text-black, #1a1a1a);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--accent-blue, #0047ab);
+  color: var(--white, #ffffff);
+}
+
+.suite-shell {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.suite-shell__stage {
+  flex: 1;
+  min-height: 100vh;
+  padding-left: var(--spine-width, 48px);
+
+  @media (max-width: 768px) {
+    padding-left: 0;
+    padding-top: calc(44px + env(safe-area-inset-top, 0px));
+  }
+
+  &.is-readonly {
+    padding-left: 0;
+    padding-top: 0;
+  }
+}
+
+.suite-mobile-bar {
+  display: none;
+
+  @media (max-width: 768px) {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: calc(44px + env(safe-area-inset-top, 0px));
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-left: 1rem;
+    padding-right: 1rem;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-light);
+    z-index: 400;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.suite-mobile-bar__brand {
+  background: none;
+  border: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--primary-black);
+  cursor: pointer;
+}
+
+.suite-mobile-bar__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-blue);
+}
+
+.suite-mobile-bar__vol {
+  color: var(--text-light-gray);
+  font-weight: 500;
+}
+
+.suite-mobile-bar__auth {
+  background: none;
+  border: 1px solid var(--border-light);
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-black);
+}
+
+.suite-loading {
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.suite-loading__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-blue);
+  animation: suitePulse 1.2s ease-in-out infinite;
+}
+
+@keyframes suitePulse {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}

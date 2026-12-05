@@ -1,0 +1,12 @@
+[submodule "apps/closet"]
+	path = apps/closet
+	url = https://github.com/k-galvin/closet-app.git
+[submodule "apps/field-guide"]
+	path = apps/field-guide
+	url = https://github.com/k-galvin/field-guide.git
+[submodule "apps/travel"]
+	path = apps/travel
+	url = https://github.com/k-galvin/travel-app.git
+[submodule "apps/recipes"]
+	path = apps/recipes
+	url = https://github.com/k-galvin/mise.git

@@ -1,0 +1,166 @@
+import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { Session } from '@supabase/supabase-js';
+import { Layers, User } from 'lucide-react';
+import {
+  ARCHIVAL_VOLUMES,
+  SuiteAppId,
+  SuiteSpine,
+  SuiteSwitcher,
+} from '@archival/ui';
+import { getAuthSession, onAuthStateChange } from '@archival/supabase';
+import { SuiteHomeView } from './components/SuiteHomeView';
+import { SuiteAuthModal } from './components/SuiteAuthModal';
+import './App.scss';
+
+const ClosetApp = lazy(() =>
+  import('@closet/index').then((m) => ({ default: m.ClosetApp || m.App }))
+);
+const FieldGuideApp = lazy(() =>
+  import('@field-guide/index').then((m) => ({ default: m.FieldGuideApp || m.App }))
+);
+const TravelApp = lazy(() =>
+  import('@travel/index').then((m) => ({ default: m.TravelApp || m.App }))
+);
+const RecipesApp = lazy(() =>
+  import('@recipes/index').then((m) => ({ default: m.RecipesApp || m.App }))
+);
+
+const PATH_TO_APP: Record<string, SuiteAppId> = {
+  '/': 'home',
+  '/wardrobe': 'wardrobe',
+  '/closet': 'wardrobe',
+  '/guide': 'guide',
+  '/field-guide': 'guide',
+  '/travel': 'travel',
+  '/recipes': 'recipes',
+};
+
+const APP_TO_PATH: Record<SuiteAppId, string> = {
+  home: '/',
+  wardrobe: '/wardrobe',
+  guide: '/guide',
+  travel: '/travel',
+  recipes: '/recipes',
+};
+
+const getAppFromLocation = (): SuiteAppId => {
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('guide')) return 'guide';
+  const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
+  return PATH_TO_APP[cleanPath] || 'home';
+};
+
+export const App: React.FC = () => {
+  const [activeApp, setActiveApp] = useState<SuiteAppId>(getAppFromLocation);
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [session, setSession] = useState<Session | null>(null);
+  const isReadOnlyShare = new URLSearchParams(window.location.search).has('guide');
+
+  useEffect(() => {
+    let mounted = true;
+    getAuthSession().then((s) => {
+      if (mounted) setSession(s);
+    });
+    const unsub = onAuthStateChange((s) => {
+      if (mounted) setSession(s);
+    });
+    return () => {
+      mounted = false;
+      unsub();
+    };
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => setActiveApp(getAppFromLocation());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigateToApp = (app: SuiteAppId) => {
+    const nextPath = APP_TO_PATH[app] || '/';
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath);
+    }
+    setActiveApp(app);
+    window.scrollTo(0, 0);
+  };
+
+  const activeVolumeLabel =
+    activeApp === 'home'
+      ? 'INDEX'
+      : ARCHIVAL_VOLUMES.find((v) => v.id === activeApp)?.volume || 'SUITE';
+
+  return (
+    <div className="suite-shell">
+      {!isReadOnlyShare && (
+        <SuiteSpine
+          activeVolume={activeVolumeLabel}
+          onOpenSwitcher={() => setSwitcherOpen(true)}
+          onGoHome={() => navigateToApp('home')}
+        />
+      )}
+
+      {!isReadOnlyShare && (
+        <div className="suite-mobile-bar">
+          <button
+            type="button"
+            className="suite-mobile-bar__brand"
+            onClick={() => setSwitcherOpen(true)}
+          >
+            <span className="suite-mobile-bar__dot" />
+            <span className="font-mono">ARCHIVAL</span>
+            <span className="suite-mobile-bar__vol font-mono">/ {activeVolumeLabel}</span>
+            <Layers size={13} />
+          </button>
+
+          <button
+            type="button"
+            className="suite-mobile-bar__auth"
+            onClick={() => setAuthModalOpen(true)}
+            aria-label="Account"
+          >
+            <User size={15} className={session ? 'text-accent' : ''} />
+          </button>
+        </div>
+      )}
+
+      <main className={`suite-shell__stage ${isReadOnlyShare ? 'is-readonly' : ''}`}>
+        <Suspense
+          fallback={
+            <div className="suite-loading">
+              <span className="suite-loading__dot" />
+            </div>
+          }
+        >
+          {activeApp === 'home' && (
+            <SuiteHomeView
+              session={session}
+              onSelectApp={navigateToApp}
+              onOpenAuth={() => setAuthModalOpen(true)}
+            />
+          )}
+          {activeApp === 'wardrobe' && <ClosetApp embedded />}
+          {activeApp === 'guide' && <FieldGuideApp embedded />}
+          {activeApp === 'travel' && <TravelApp embedded />}
+          {activeApp === 'recipes' && <RecipesApp embedded />}
+        </Suspense>
+      </main>
+
+      <SuiteSwitcher
+        isOpen={switcherOpen}
+        activeApp={activeApp}
+        onClose={() => setSwitcherOpen(false)}
+        onSelect={navigateToApp}
+      />
+
+      <SuiteAuthModal
+        isOpen={authModalOpen}
+        session={session}
+        onClose={() => setAuthModalOpen(false)}
+      />
+    </div>
+  );
+};
+
+export default App;

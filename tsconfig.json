@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "paths": {
+      "@archival/ui": ["./packages/ui/src/index.ts"],
+      "@archival/supabase": ["./packages/supabase/src/index.ts"],
+      "@travel/*": ["./apps/travel/src/*", "../travel-app/src/*"],
+      "@closet/*": ["./apps/closet/src/*", "../closet-app/src/*"],
+      "@field-guide/*": ["./apps/field-guide/src/*", "../field-guide/src/*"],
+      "@recipes/*": ["./apps/recipes/src/*", "../recipe-app/src/*"]
+    }
+  },
+  "include": ["src", "packages"]
+}

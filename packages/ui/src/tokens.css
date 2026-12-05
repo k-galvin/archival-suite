@@ -1,0 +1,116 @@
+/* Archival Suite — Canonical Design System Tokens */
+
+:root {
+  --accent-blue: #0047ab;
+  --text-black: #1a1a1a;
+  --primary-black: #000000;
+  --white: #ffffff;
+  --surface-gray: #fafafa;
+  --gray: #fafafa;
+  --gray-border: rgba(0, 0, 0, 0.06);
+  --border-light: rgba(0, 0, 0, 0.08);
+  --border-subtle: rgba(0, 0, 0, 0.04);
+  --text-medium-gray: #666666;
+  --text-dark-gray: #111111;
+  --text-light-gray: #888888;
+  --success-green: #10b981;
+  --error-red: #ef4444;
+
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-editorial: "Instrument Serif", "heldane", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --spine-width: 48px;
+  --topnav-height: 64px;
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+  font-style: italic;
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.archival-overline {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  opacity: 0.45;
+  font-weight: 500;
+}
+
+.archival-overline.text-accent {
+  color: var(--accent-blue) !important;
+  opacity: 1;
+}
+
+.text-accent {
+  color: var(--accent-blue) !important;
+}
+
+.text-muted {
+  color: var(--text-medium-gray);
+}
+
+.text-light {
+  color: var(--text-light-gray);
+}
+
+.blueprint-pattern {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: radial-gradient(var(--accent-blue) 0.8px, transparent 0.8px);
+  background-size: 30px 30px;
+}
+
+.archival-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.75rem 1.35rem;
+  background: var(--accent-blue);
+  color: var(--white);
+  border: 1px solid var(--accent-blue);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.archival-btn-primary:hover {
+  background: var(--primary-black);
+  border-color: var(--primary-black);
+}
+
+.archival-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.7rem 1.2rem;
+  background: var(--white);
+  color: var(--text-black);
+  border: 1px solid var(--border-light);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.archival-btn-secondary:hover {
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+}
