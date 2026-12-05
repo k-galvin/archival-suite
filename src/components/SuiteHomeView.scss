@@ -205,10 +205,10 @@
 
   /* 2. Real Estate by Deborah Levy -> Books */
   .item-book {
-    left: 29%;
-    top: 29%;
-    width: 20.5%;
-    transform: rotate(-10deg);
+    left: 30%;
+    top: 34%;
+    width: 20%;
+    transform: rotate(-9deg);
     z-index: 13;
 
     &:hover,
@@ -233,9 +233,9 @@
 
   /* 4. Vintage Cinema Ticket -> Cinema */
   .item-ticket {
-    left: 58%;
-    top: 49%;
-    width: 10.5%;
+    left: 59%;
+    top: 50%;
+    width: 8.6%;
     transform: rotate(-14deg);
     z-index: 16;
 
@@ -262,7 +262,7 @@
   /* 6. Gold Rouje-style Lipstick -> Beauty */
   .item-lipstick {
     left: 57%;
-    top: 53.5%;
+    top: 56%;
     width: 3.4%;
     transform: rotate(12deg);
     z-index: 18;
