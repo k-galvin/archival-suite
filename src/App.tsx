@@ -103,10 +103,13 @@ export const App: React.FC = () => {
     window.scrollTo(0, 0);
   };
 
+  const activeVolumeObj = ARCHIVAL_VOLUMES.find((v) => v.id === activeApp);
   const activeVolumeLabel =
+    activeApp === 'home' ? 'INDEX' : activeVolumeObj?.volume || 'SUITE';
+  const activeMobileLabel =
     activeApp === 'home'
       ? 'INDEX'
-      : ARCHIVAL_VOLUMES.find((v) => v.id === activeApp)?.volume || 'SUITE';
+      : activeVolumeObj?.name.toUpperCase() || 'SUITE';
 
   return (
     <div className="suite-shell">
@@ -127,7 +130,7 @@ export const App: React.FC = () => {
           >
             <span className="suite-mobile-bar__dot" />
             <span className="font-mono">ARCHIVAL</span>
-            <span className="suite-mobile-bar__vol font-mono">/ {activeVolumeLabel}</span>
+            <span className="suite-mobile-bar__vol font-mono">/ {activeMobileLabel}</span>
             <Layers size={13} />
           </button>
 

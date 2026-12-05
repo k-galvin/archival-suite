@@ -19,8 +19,8 @@ export default defineConfig({
       manifest: {
         name: 'Archival Suite',
         short_name: 'Archival',
-        description: 'Unified personal archive: Wardrobe, Field Guide, Travel & Recipes',
-        theme_color: '#ffffff',
+        description: 'Personal archive: Wardrobe, Beauty, Field Guide, Travel, Books, Cinema & Recipes',
+        theme_color: '#fcfcfb',
         background_color: '#fcfcfb',
         display: 'standalone',
         start_url: '/',
