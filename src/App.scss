@@ -39,42 +39,15 @@ body {
     padding-left: 0;
     padding-top: calc(44px + env(safe-area-inset-top, 0px));
 
-    /* Eliminate duplicate "ARCHIVAL // <VOLUME>" branding inside embedded apps on mobile */
+    /* Unified, compact mobile sub-headers matching Books & Cinema across all volumes */
     &:not(.is-readonly) {
-      /* Wardrobe & Travel: hide redundant ARCHIVAL // wordmark in sub-header */
-      .archival-top-nav {
-        height: 46px;
-        min-height: 46px;
-
-        .mobile-brand-mark {
-          display: none !important;
-        }
-      }
-
-      /* Recipes: hide redundant ARCHIVAL // RECIPES brand + eyebrow above Culinary Index */
-      .rec-topnav {
-        height: 46px;
-        min-height: 46px;
-
-        .rec-brand {
-          display: none !important;
-        }
-
-        .rec-nav-left {
-          display: none !important;
-        }
-
-        .rec-nav-right {
-          width: 100%;
-          justify-content: flex-end;
-        }
-      }
-
-      .rec-hero .rec-overline.rec-accent {
-        display: none !important;
-      }
-
-      /* Books & Cinema: replace "ARCHIVAL // BOOKS" with clean editorial page title */
+      /* Hide redundant dot + "ARCHIVAL //" prefix in every app's top bar */
+      .archival-top-nav .mobile-brand-mark .accent-dot,
+      .archival-top-nav .mobile-brand-mark .brand-name,
+      .archival-top-nav .mobile-brand-mark .brand-sep,
+      .rec-topnav .rec-brand .rec-brand-dot,
+      .rec-topnav .rec-brand .rec-brand-name,
+      .rec-topnav .rec-brand .rec-brand-sep,
       .bks-brand-dot,
       .bks-brand-name,
       .bks-brand-sep,
@@ -84,6 +57,9 @@ body {
         display: none !important;
       }
 
+      /* Render the single-word volume title cleanly on the left opposite action buttons */
+      .archival-top-nav .mobile-brand-mark .brand-sub,
+      .rec-topnav .rec-brand .rec-brand-sub,
       .bks-brand-sub,
       .cin-brand__sub {
         font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif) !important;
@@ -92,6 +68,38 @@ body {
         letter-spacing: -0.02em !important;
         color: #1a1a1a !important;
         text-transform: capitalize !important;
+        line-height: 1.1 !important;
+      }
+
+      /* Tighten sub-bar padding/height on Wardrobe, Travel, and Recipes */
+      .archival-top-nav,
+      .rec-topnav {
+        height: 52px;
+        min-height: 52px;
+      }
+
+      /* Remove redundant hero title/eyebrow blocks below the sub-bar on mobile */
+      .closet-header {
+        margin-top: 0 !important;
+        padding-top: 12px !important;
+
+        .header-meta {
+          display: none !important;
+        }
+      }
+
+      .trip-index-view .index-hero {
+        padding-top: 12px !important;
+        padding-bottom: 12px !important;
+        gap: 0 !important;
+
+        > div:first-child {
+          display: none !important;
+        }
+      }
+
+      .rec-masthead-top {
+        display: none !important;
       }
     }
   }
