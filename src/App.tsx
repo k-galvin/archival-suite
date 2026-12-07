@@ -33,6 +33,9 @@ const CinemaApp = lazy(() =>
 const BooksApp = lazy(() =>
   import('@books/index').then((m) => ({ default: m.BooksApp || m.App }))
 );
+const RitualsApp = lazy(() =>
+  import('@rituals/index').then((m) => ({ default: m.RitualsApp || m.App }))
+);
 
 const PATH_TO_APP: Record<string, SuiteAppId> = {
   '/': 'home',
@@ -47,6 +50,8 @@ const PATH_TO_APP: Record<string, SuiteAppId> = {
   '/movies': 'cinema',
   '/books': 'books',
   '/library': 'books',
+  '/rituals': 'rituals',
+  '/care': 'rituals',
 };
 
 const APP_TO_PATH: Record<SuiteAppId, string> = {
@@ -58,6 +63,7 @@ const APP_TO_PATH: Record<SuiteAppId, string> = {
   beauty: '/beauty',
   cinema: '/cinema',
   books: '/books',
+  rituals: '/rituals',
 };
 
 const getAppFromLocation = (): SuiteAppId => {
@@ -180,6 +186,7 @@ export const App: React.FC = () => {
           {activeApp === 'beauty' && <BeautyApp embedded />}
           {activeApp === 'cinema' && <CinemaApp embedded />}
           {activeApp === 'books' && <BooksApp embedded />}
+          {activeApp === 'rituals' && <RitualsApp embedded />}
         </Suspense>
       </main>
 

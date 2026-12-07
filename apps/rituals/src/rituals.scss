@@ -1,0 +1,862 @@
+// Archival VOL. 08 // Rituals Design System
+// Strictly scoped under .rituals-app so nothing leaks into archival-suite.
+
+.rituals-app {
+  --rit-bg: #ffffff;
+  --rit-surface: #f9f9f9;
+  --rit-ink: #1a1a1a;
+  --rit-muted: #666666;
+  --rit-subtle: #888888;
+  --rit-cobalt: #0047ab;
+  --rit-cobalt-soft: rgba(0, 71, 171, 0.06);
+  --rit-border: rgba(0, 0, 0, 0.08);
+  --rit-border-strong: rgba(0, 0, 0, 0.18);
+  --rit-danger: #b42318;
+
+  --rit-font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --rit-font-serif: "Instrument Serif", Georgia, serif;
+  --rit-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  background: var(--rit-bg);
+  color: var(--rit-ink);
+  font-family: var(--rit-font-sans);
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    border-radius: 0 !important;
+  }
+
+  &.rituals-app--embedded {
+    min-height: 100%;
+  }
+
+  // ─────────────────────────────────────────────
+  // Top Bar
+  // ─────────────────────────────────────────────
+  .rit-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--rit-border);
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .rit-topbar__inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 0 24px;
+
+    @media (max-width: 720px) {
+      padding: 0 16px;
+    }
+  }
+
+  .rit-topbar__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .rit-topbar__row--primary {
+    min-height: 58px;
+    border-bottom: 1px solid var(--rit-border);
+
+    @media (max-width: 720px) {
+      min-height: 48px;
+    }
+  }
+
+  .rit-topbar__row--tabs {
+    min-height: 46px;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 6px 0;
+  }
+
+  .rit-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .rit-brand__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50% !important;
+    background: var(--rit-cobalt);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .rit-brand__name {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--rit-cobalt);
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .rit-brand__sep {
+    font-family: var(--rit-font-mono);
+    font-size: 10px;
+    color: rgba(0, 0, 0, 0.22);
+  }
+
+  .rit-brand__sub {
+    font-family: var(--rit-font-mono);
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    color: var(--rit-subtle);
+    text-transform: uppercase;
+  }
+
+  .rit-tabs {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    overflow-x: auto;
+  }
+
+  .rit-tab {
+    position: relative;
+    background: transparent;
+    border: none;
+    padding: 10px 0;
+    font-family: var(--rit-font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--rit-muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: color 0.15s ease;
+
+    &:hover {
+      color: var(--rit-ink);
+    }
+
+    &.is-active {
+      color: var(--rit-cobalt);
+      font-weight: 600;
+
+      &::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -7px;
+        height: 2px;
+        background: var(--rit-cobalt);
+      }
+    }
+  }
+
+  .rit-tab__count {
+    font-size: 10px;
+    color: var(--rit-subtle);
+  }
+
+  // Buttons
+  .rit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid var(--rit-border-strong);
+    background: var(--rit-bg);
+    color: var(--rit-ink);
+    font-family: var(--rit-font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+    &:hover {
+      border-color: var(--rit-ink);
+    }
+  }
+
+  .rit-btn--primary {
+    background: var(--rit-cobalt);
+    border-color: var(--rit-cobalt);
+    color: #ffffff;
+
+    &:hover {
+      background: #003a8c;
+      border-color: #003a8c;
+      color: #ffffff;
+    }
+  }
+
+  .rit-btn--ghost {
+    border-color: var(--rit-border);
+    color: var(--rit-muted);
+
+    &:hover {
+      border-color: var(--rit-ink);
+      color: var(--rit-ink);
+    }
+  }
+
+  .rit-btn--danger {
+    border-color: rgba(180, 35, 24, 0.35);
+    color: var(--rit-danger);
+
+    &:hover {
+      background: var(--rit-danger);
+      border-color: var(--rit-danger);
+      color: #ffffff;
+    }
+  }
+
+  .rit-btn--sm {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 10px;
+  }
+
+  // ─────────────────────────────────────────────
+  // Main Canvas
+  // ─────────────────────────────────────────────
+  .rit-main {
+    flex: 1;
+    width: 100%;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 28px 24px 64px;
+
+    @media (max-width: 720px) {
+      padding: 18px 16px 56px;
+    }
+  }
+
+  .rit-section-intro {
+    margin-bottom: 24px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .rit-overline {
+    display: block;
+    font-family: var(--rit-font-mono);
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--rit-cobalt);
+    margin-bottom: 6px;
+  }
+
+  .rit-heading {
+    margin: 0;
+    font-family: var(--rit-font-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 32px;
+    line-height: 1.1;
+    color: var(--rit-ink);
+
+    @media (max-width: 720px) {
+      font-size: 26px;
+    }
+  }
+
+  .rit-subcopy {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--rit-muted);
+    max-width: 560px;
+  }
+
+  // Filter Pills
+  .rit-filters {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .rit-pill-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .rit-pill {
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--rit-border);
+    background: var(--rit-bg);
+    color: var(--rit-muted);
+    font-family: var(--rit-font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &:hover {
+      border-color: var(--rit-ink);
+      color: var(--rit-ink);
+    }
+
+    &.is-active {
+      background: var(--rit-ink);
+      border-color: var(--rit-ink);
+      color: #ffffff;
+    }
+  }
+
+  // ─────────────────────────────────────────────
+  // Protocols Grid
+  // ─────────────────────────────────────────────
+  .rit-protocol-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 20px;
+
+    @media (max-width: 640px) {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+  }
+
+  .rit-protocol-card {
+    background: var(--rit-bg);
+    border: 1px solid var(--rit-border);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+
+    &:hover {
+      border-color: var(--rit-ink);
+      background: var(--rit-surface);
+    }
+  }
+
+  .rit-protocol-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .rit-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border: 1px solid var(--rit-border);
+    background: var(--rit-surface);
+    font-family: var(--rit-font-mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--rit-muted);
+  }
+
+  .rit-tag--cobalt {
+    border-color: rgba(0, 71, 171, 0.28);
+    background: var(--rit-cobalt-soft);
+    color: var(--rit-cobalt);
+  }
+
+  .rit-protocol-card__title {
+    margin: 8px 0 6px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--rit-ink);
+  }
+
+  .rit-protocol-card__mantra {
+    margin: 0;
+    font-family: var(--rit-font-serif);
+    font-style: italic;
+    font-size: 16px;
+    line-height: 1.35;
+    color: var(--rit-muted);
+  }
+
+  .rit-protocol-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rit-border);
+    font-family: var(--rit-font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--rit-subtle);
+    text-transform: uppercase;
+  }
+
+  // ─────────────────────────────────────────────
+  // Movement Grid
+  // ─────────────────────────────────────────────
+  .rit-movement-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+
+    @media (max-width: 640px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .rit-movement-card {
+    border: 1px solid var(--rit-border);
+    background: var(--rit-bg);
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.15s ease;
+
+    &:hover {
+      border-color: var(--rit-ink);
+    }
+  }
+
+  .rit-movement-card__thumb {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    background: #141414;
+    overflow: hidden;
+    display: block;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    &:hover img {
+      transform: scale(1.03);
+    }
+  }
+
+  .rit-movement-card__duration {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    background: rgba(0, 0, 0, 0.82);
+    color: #ffffff;
+    font-family: var(--rit-font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    padding: 3px 7px;
+  }
+
+  .rit-movement-card__body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 8px;
+  }
+
+  .rit-movement-card__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .rit-movement-card__title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .rit-movement-card__instructor {
+    font-family: var(--rit-font-serif);
+    font-style: italic;
+    font-size: 15px;
+    color: var(--rit-muted);
+  }
+
+  .rit-movement-card__notes {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--rit-muted);
+    flex: 1;
+  }
+
+  .rit-movement-card__actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--rit-border);
+  }
+
+  // ─────────────────────────────────────────────
+  // Weekly Before / After Work Strip (Joy Tab)
+  // ─────────────────────────────────────────────
+  .rit-week-panel {
+    border: 1px solid var(--rit-border);
+    background: var(--rit-surface);
+    padding: 18px;
+    margin-bottom: 28px;
+  }
+
+  .rit-week-panel__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .rit-week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(150px, 1fr));
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .rit-day-col {
+    background: var(--rit-bg);
+    border: 1px solid var(--rit-border);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 150px;
+
+    &.is-today {
+      border-color: var(--rit-cobalt);
+      box-shadow: inset 0 2px 0 var(--rit-cobalt);
+    }
+  }
+
+  .rit-day-col__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--rit-font-mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--rit-muted);
+
+    .is-today & {
+      color: var(--rit-cobalt);
+      font-weight: 700;
+    }
+  }
+
+  .rit-day-slot {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .rit-day-slot__label {
+    font-family: var(--rit-font-mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--rit-subtle);
+  }
+
+  .rit-day-slot__input {
+    width: 100%;
+    min-height: 44px;
+    resize: vertical;
+    border: 1px solid var(--rit-border);
+    background: var(--rit-surface);
+    padding: 6px 7px;
+    font-family: var(--rit-font-sans);
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--rit-ink);
+
+    &:focus {
+      outline: none;
+      border-color: var(--rit-cobalt);
+      background: var(--rit-bg);
+    }
+
+    &::placeholder {
+      color: rgba(0, 0, 0, 0.28);
+    }
+  }
+
+  // Pick-for-me spotlight
+  .rit-spotlight {
+    border: 1px solid var(--rit-cobalt);
+    background: var(--rit-cobalt-soft);
+    padding: 16px 18px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .rit-spotlight__title {
+    margin: 4px 0 2px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--rit-ink);
+  }
+
+  .rit-spotlight__notes {
+    margin: 0;
+    font-size: 13px;
+    color: var(--rit-muted);
+  }
+
+  // Joy Menu Grid
+  .rit-joy-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 16px;
+  }
+
+  .rit-joy-card {
+    border: 1px solid var(--rit-border);
+    background: var(--rit-bg);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    transition: border-color 0.15s ease;
+
+    &:hover {
+      border-color: var(--rit-ink);
+    }
+  }
+
+  .rit-joy-card__title {
+    margin: 4px 0 0;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .rit-joy-card__notes {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--rit-muted);
+  }
+
+  .rit-joy-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--rit-border);
+  }
+
+  .rit-icon-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    padding: 5px;
+    color: var(--rit-muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    &:hover {
+      color: var(--rit-ink);
+      border-color: var(--rit-border);
+    }
+
+    &.is-fav {
+      color: var(--rit-cobalt);
+    }
+  }
+
+  // ─────────────────────────────────────────────
+  // Modal / Drawer
+  // ─────────────────────────────────────────────
+  .rit-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+
+    @media (max-width: 640px) {
+      padding: 10px;
+      align-items: flex-end;
+    }
+  }
+
+  .rit-modal {
+    width: 100%;
+    max-width: 580px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: var(--rit-bg);
+    border: 1px solid var(--rit-border-strong);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .rit-modal__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--rit-border);
+  }
+
+  .rit-modal__title {
+    margin: 4px 0 0;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .rit-checklist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .rit-checklist__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--rit-border);
+    background: var(--rit-surface);
+    cursor: pointer;
+    font-size: 13.5px;
+    line-height: 1.4;
+    transition: border-color 0.15s ease;
+
+    &:hover {
+      border-color: var(--rit-ink);
+    }
+
+    &.is-done {
+      color: var(--rit-subtle);
+      text-decoration: line-through;
+      background: var(--rit-bg);
+    }
+
+    input[type='checkbox'] {
+      margin-top: 2px;
+      accent-color: var(--rit-cobalt);
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+  }
+
+  .rit-essentials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .rit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .rit-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    label {
+      font-family: var(--rit-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--rit-muted);
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--rit-border-strong);
+      background: var(--rit-bg);
+      padding: 8px 10px;
+      font-family: var(--rit-font-sans);
+      font-size: 13.5px;
+      color: var(--rit-ink);
+
+      &:focus {
+        outline: none;
+        border-color: var(--rit-cobalt);
+      }
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+  }
+
+  .rit-field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+
+    @media (max-width: 520px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .rit-modal__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rit-border);
+    flex-wrap: wrap;
+  }
+}

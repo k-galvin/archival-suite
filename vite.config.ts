@@ -56,6 +56,7 @@ export default defineConfig({
       '@beauty': resolveAppSrc('beauty', 'beauty-app'),
       '@cinema': resolveAppSrc('cinema', 'cinema-app'),
       '@books': resolveAppSrc('books', 'books-app'),
+      '@rituals': resolveAppSrc('rituals', 'rituals-app'),
     },
     dedupe: ['react', 'react-dom', '@supabase/supabase-js', 'leaflet', 'lucide-react', 'idb'],
   },

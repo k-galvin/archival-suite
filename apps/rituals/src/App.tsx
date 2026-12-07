@@ -1,0 +1,1217 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowRight,
+  ExternalLink,
+  Pencil,
+  Plus,
+  RotateCcw,
+  Shuffle,
+  Star,
+  Trash2,
+  X,
+} from 'lucide-react';
+import {
+  DAYS_OF_WEEK,
+  JOY_ENERGY_LABELS,
+  JOY_SLOT_LABELS,
+  MOVEMENT_ENERGY_LABELS,
+  type DayKey,
+  type JoyEnergy,
+  type JoySlot,
+  type MovementEnergy,
+  type RitualJoy,
+  type RitualMovement,
+  type RitualProtocol,
+  type WeekDayPlan,
+} from './types';
+import {
+  EMPTY_WEEK_PLAN,
+  SEED_JOYS,
+  SEED_MOVEMENTS,
+  SEED_PROTOCOLS,
+} from './seedData';
+import {
+  deleteJoyCloud,
+  deleteMovementCloud,
+  deleteProtocolCloud,
+  fetchAllRitualsCloud,
+  readLocal,
+  upsertJoyCloud,
+  upsertMovementCloud,
+  upsertProtocolCloud,
+  upsertWeekDayCloud,
+  writeLocal,
+} from './db';
+import './rituals.scss';
+
+type ActiveTab = 'protocols' | 'movement' | 'joy';
+
+function getTodayKey(): DayKey {
+  const map: DayKey[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  return map[new Date().getDay()] || 'mon';
+}
+
+function extractYouTubeId(url: string): string | null {
+  if (!url) return null;
+  const m =
+    url.match(/[?&]v=([a-zA-Z0-9_-]{11})/) ||
+    url.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/) ||
+    url.match(/youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+export interface RitualsAppProps {
+  embedded?: boolean;
+}
+
+export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
+  const [activeTab, setActiveTab] = useState<ActiveTab>('protocols');
+
+  const [protocols, setProtocols] = useState<RitualProtocol[]>(() =>
+    readLocal('protocols', SEED_PROTOCOLS)
+  );
+  const [movements, setMovements] = useState<RitualMovement[]>(() =>
+    readLocal('movements', SEED_MOVEMENTS)
+  );
+  const [joys, setJoys] = useState<RitualJoy[]>(() => readLocal('joys', SEED_JOYS));
+  const [weekPlan, setWeekPlan] = useState<WeekDayPlan[]>(() =>
+    readLocal('week', EMPTY_WEEK_PLAN)
+  );
+  const [checkedSteps, setCheckedSteps] = useState<Record<string, boolean>>(() =>
+    readLocal('checked', {})
+  );
+
+  // Filters
+  const [energyFilter, setEnergyFilter] = useState<'all' | MovementEnergy>('all');
+  const [joySlotFilter, setJoySlotFilter] = useState<'all' | JoySlot>('all');
+  const [spotlightJoy, setSpotlightJoy] = useState<RitualJoy | null>(null);
+
+  // Modals
+  const [viewingProtocol, setViewingProtocol] = useState<RitualProtocol | null>(null);
+  const [editingProtocol, setEditingProtocol] = useState<RitualProtocol | null>(null);
+  const [isProtocolFormOpen, setIsProtocolFormOpen] = useState(false);
+
+  const [editingMovement, setEditingMovement] = useState<RitualMovement | null>(null);
+  const [isMovementFormOpen, setIsMovementFormOpen] = useState(false);
+
+  const [editingJoy, setEditingJoy] = useState<RitualJoy | null>(null);
+  const [isJoyFormOpen, setIsJoyFormOpen] = useState(false);
+
+  const todayKey = useMemo(getTodayKey, []);
+
+  // Load from Supabase (and seed cloud on first authenticated visit if empty)
+  useEffect(() => {
+    let mounted = true;
+    fetchAllRitualsCloud().then(async (cloud) => {
+      if (!mounted || !cloud) return;
+
+      if (cloud.protocols.length > 0) {
+        setProtocols(cloud.protocols);
+        writeLocal('protocols', cloud.protocols);
+      } else {
+        await Promise.all(SEED_PROTOCOLS.map((p) => upsertProtocolCloud(p)));
+      }
+
+      if (cloud.movements.length > 0) {
+        setMovements(cloud.movements);
+        writeLocal('movements', cloud.movements);
+      } else {
+        await Promise.all(SEED_MOVEMENTS.map((m) => upsertMovementCloud(m)));
+      }
+
+      if (cloud.joys.length > 0) {
+        setJoys(cloud.joys);
+        writeLocal('joys', cloud.joys);
+      } else {
+        await Promise.all(SEED_JOYS.map((j) => upsertJoyCloud(j)));
+      }
+
+      if (cloud.week.some((d) => d.beforeWork || d.afterWork)) {
+        setWeekPlan(cloud.week);
+        writeLocal('week', cloud.week);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  // Protocol checklist helpers
+  const toggleStep = (protocolId: string, stepId: string) => {
+    const key = `${protocolId}:${stepId}`;
+    setCheckedSteps((prev) => {
+      const next = { ...prev, [key]: !prev[key] };
+      writeLocal('checked', next);
+      return next;
+    });
+  };
+
+  const resetProtocolChecks = (protocol: RitualProtocol) => {
+    setCheckedSteps((prev) => {
+      const next = { ...prev };
+      for (const s of protocol.steps) {
+        delete next[`${protocol.id}:${s.id}`];
+      }
+      writeLocal('checked', next);
+      return next;
+    });
+  };
+
+  // Save / Delete Protocol
+  const handleSaveProtocol = (proto: RitualProtocol) => {
+    setProtocols((prev) => {
+      const exists = prev.some((p) => p.id === proto.id);
+      const next = exists
+        ? prev.map((p) => (p.id === proto.id ? proto : p))
+        : [...prev, proto];
+      writeLocal('protocols', next);
+      return next;
+    });
+    upsertProtocolCloud(proto);
+    if (viewingProtocol?.id === proto.id) setViewingProtocol(proto);
+    setIsProtocolFormOpen(false);
+    setEditingProtocol(null);
+  };
+
+  const handleDeleteProtocol = (id: string) => {
+    setProtocols((prev) => {
+      const next = prev.filter((p) => p.id !== id);
+      writeLocal('protocols', next);
+      return next;
+    });
+    deleteProtocolCloud(id);
+    setViewingProtocol(null);
+  };
+
+  // Save / Delete Movement
+  const handleSaveMovement = (mov: RitualMovement) => {
+    setMovements((prev) => {
+      const exists = prev.some((m) => m.id === mov.id);
+      const next = exists ? prev.map((m) => (m.id === mov.id ? mov : m)) : [mov, ...prev];
+      writeLocal('movements', next);
+      return next;
+    });
+    upsertMovementCloud(mov);
+    setIsMovementFormOpen(false);
+    setEditingMovement(null);
+  };
+
+  const handleToggleMovementFav = (mov: RitualMovement) => {
+    handleSaveMovement({ ...mov, favorite: !mov.favorite });
+  };
+
+  const handleDeleteMovement = (id: string) => {
+    setMovements((prev) => {
+      const next = prev.filter((m) => m.id !== id);
+      writeLocal('movements', next);
+      return next;
+    });
+    deleteMovementCloud(id);
+  };
+
+  // Save / Delete Joy
+  const handleSaveJoy = (joy: RitualJoy) => {
+    setJoys((prev) => {
+      const exists = prev.some((j) => j.id === joy.id);
+      const next = exists ? prev.map((j) => (j.id === joy.id ? joy : j)) : [joy, ...prev];
+      writeLocal('joys', next);
+      return next;
+    });
+    upsertJoyCloud(joy);
+    setIsJoyFormOpen(false);
+    setEditingJoy(null);
+  };
+
+  const handleToggleJoyFav = (joy: RitualJoy) => {
+    handleSaveJoy({ ...joy, favorite: !joy.favorite });
+  };
+
+  const handleDeleteJoy = (id: string) => {
+    setJoys((prev) => {
+      const next = prev.filter((j) => j.id !== id);
+      writeLocal('joys', next);
+      return next;
+    });
+    deleteJoyCloud(id);
+    if (spotlightJoy?.id === id) setSpotlightJoy(null);
+  };
+
+  // Weekly strip updates
+  const handleWeekChange = (dayKey: DayKey, field: 'beforeWork' | 'afterWork', value: string) => {
+    let updatedDay: WeekDayPlan | null = null;
+    setWeekPlan((prev) => {
+      const next = prev.map((d) => {
+        if (d.dayKey === dayKey) {
+          updatedDay = { ...d, [field]: value };
+          return updatedDay;
+        }
+        return d;
+      });
+      writeLocal('week', next);
+      return next;
+    });
+    if (updatedDay) upsertWeekDayCloud(updatedDay);
+  };
+
+  const handleClearWeek = () => {
+    setWeekPlan(EMPTY_WEEK_PLAN);
+    writeLocal('week', EMPTY_WEEK_PLAN);
+    EMPTY_WEEK_PLAN.forEach((d) => upsertWeekDayCloud(d));
+  };
+
+  const slotJoyIntoDay = (joy: RitualJoy, dayKey: DayKey) => {
+    const field: 'beforeWork' | 'afterWork' =
+      joy.slot === 'before_work' ? 'beforeWork' : 'afterWork';
+    const current = weekPlan.find((d) => d.dayKey === dayKey);
+    const existing = current ? current[field].trim() : '';
+    const nextVal = existing ? `${existing} · ${joy.title}` : joy.title;
+    handleWeekChange(dayKey, field, nextVal);
+  };
+
+  // Filtered lists
+  const filteredMovements = useMemo(() => {
+    return movements.filter((m) => energyFilter === 'all' || m.energy === energyFilter);
+  }, [movements, energyFilter]);
+
+  const filteredJoys = useMemo(() => {
+    return joys.filter((j) => joySlotFilter === 'all' || j.slot === joySlotFilter);
+  }, [joys, joySlotFilter]);
+
+  const handlePickForMe = () => {
+    const pool = filteredJoys.length > 0 ? filteredJoys : joys;
+    if (pool.length === 0) return;
+    const candidates = pool.length > 1 && spotlightJoy
+      ? pool.filter((j) => j.id !== spotlightJoy.id)
+      : pool;
+    const picked = candidates[Math.floor(Math.random() * candidates.length)];
+    setSpotlightJoy(picked);
+  };
+
+  const openContextualAdd = () => {
+    if (activeTab === 'protocols') {
+      setEditingProtocol(null);
+      setIsProtocolFormOpen(true);
+    } else if (activeTab === 'movement') {
+      setEditingMovement(null);
+      setIsMovementFormOpen(true);
+    } else {
+      setEditingJoy(null);
+      setIsJoyFormOpen(true);
+    }
+  };
+
+  return (
+    <div className={`rituals-app ${embedded ? 'rituals-app--embedded' : ''}`}>
+      {/* Sticky Top Bar */}
+      <header className="rit-topbar">
+        <div className="rit-topbar__inner">
+          <div className="rit-topbar__row rit-topbar__row--primary">
+            <div className="rit-brand">
+              <span className="rit-brand__dot" aria-hidden="true" />
+              <span className="rit-brand__name">ARCHIVAL</span>
+              <span className="rit-brand__sep" aria-hidden="true">//</span>
+              <span className="rit-brand__sub">RITUALS</span>
+            </div>
+
+            <button
+              type="button"
+              className="rit-btn rit-btn--primary"
+              onClick={openContextualAdd}
+            >
+              <Plus size={14} />
+              <span>
+                {activeTab === 'protocols'
+                  ? 'Add Protocol'
+                  : activeTab === 'movement'
+                    ? 'Add Routine'
+                    : 'Add Joy'}
+              </span>
+            </button>
+          </div>
+
+          <div className="rit-topbar__row rit-topbar__row--tabs">
+            <nav className="rit-tabs" aria-label="Rituals sections">
+              <button
+                type="button"
+                className={`rit-tab ${activeTab === 'protocols' ? 'is-active' : ''}`}
+                onClick={() => setActiveTab('protocols')}
+              >
+                Protocols <span className="rit-tab__count">{protocols.length}</span>
+              </button>
+              <button
+                type="button"
+                className={`rit-tab ${activeTab === 'movement' ? 'is-active' : ''}`}
+                onClick={() => setActiveTab('movement')}
+              >
+                Movement <span className="rit-tab__count">{movements.length}</span>
+              </button>
+              <button
+                type="button"
+                className={`rit-tab ${activeTab === 'joy' ? 'is-active' : ''}`}
+                onClick={() => setActiveTab('joy')}
+              >
+                Joy <span className="rit-tab__count">{joys.length}</span>
+              </button>
+            </nav>
+          </div>
+        </div>
+      </header>
+
+      <main className="rit-main">
+        {/* ── TAB 1: PROTOCOLS ───────────────────────────── */}
+        {activeTab === 'protocols' && (
+          <section>
+            <div className="rit-section-intro">
+              <div>
+                <span className="rit-overline">VOL. 08 // STATE-BASED PLAYBOOKS</span>
+                <h1 className="rit-heading">Protocols for when you don’t want to think.</h1>
+                <p className="rit-subcopy">
+                  Open a card to check off steps for today, then reset whenever you need it next.
+                </p>
+              </div>
+            </div>
+
+            <div className="rit-protocol-grid">
+              {protocols.map((proto) => {
+                const doneCount = proto.steps.filter(
+                  (s) => checkedSteps[`${proto.id}:${s.id}`]
+                ).length;
+                return (
+                  <article
+                    key={proto.id}
+                    className="rit-protocol-card"
+                    onClick={() => setViewingProtocol(proto)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setViewingProtocol(proto);
+                      }
+                    }}
+                  >
+                    <div>
+                      <div className="rit-protocol-card__top">
+                        <span className="rit-tag rit-tag--cobalt">{proto.category}</span>
+                        {proto.linkToJoy && <span className="rit-tag">Links to Joy</span>}
+                      </div>
+                      <h2 className="rit-protocol-card__title">{proto.title}</h2>
+                      {proto.mantra && (
+                        <p className="rit-protocol-card__mantra">“{proto.mantra}”</p>
+                      )}
+                    </div>
+
+                    <div className="rit-protocol-card__footer">
+                      <span>
+                        {doneCount}/{proto.steps.length} steps
+                      </span>
+                      <span>
+                        Open <ArrowRight size={11} style={{ verticalAlign: 'middle' }} />
+                      </span>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* ── TAB 2: MOVEMENT ────────────────────────────── */}
+        {activeTab === 'movement' && (
+          <section>
+            <div className="rit-section-intro">
+              <div>
+                <span className="rit-overline">VOL. 08 // STRETCH & MOBILITY LIBRARY</span>
+                <h1 className="rit-heading">Calm routines you actually want to do.</h1>
+                <p className="rit-subcopy">
+                  Featuring Camilla Manor’s no-talking stretch & mobility flows, plus any routines you add.
+                </p>
+              </div>
+              <a
+                href="https://www.youtube.com/@CamillaManor"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rit-btn rit-btn--ghost"
+              >
+                Camilla Manor Channel <ExternalLink size={12} />
+              </a>
+            </div>
+
+            <div className="rit-filters">
+              <div className="rit-pill-group">
+                {(['all', 'gentle', 'moderate', 'energizing'] as const).map((level) => (
+                  <button
+                    key={level}
+                    type="button"
+                    className={`rit-pill ${energyFilter === level ? 'is-active' : ''}`}
+                    onClick={() => setEnergyFilter(level)}
+                  >
+                    {level === 'all' ? 'All Energy' : MOVEMENT_ENERGY_LABELS[level]}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="rit-movement-grid">
+              {filteredMovements.map((mov) => {
+                const ytId = extractYouTubeId(mov.videoUrl);
+                const thumbUrl = ytId
+                  ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`
+                  : null;
+                return (
+                  <article key={mov.id} className="rit-movement-card">
+                    {thumbUrl && (
+                      <a
+                        href={mov.videoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rit-movement-card__thumb"
+                        aria-label={`Watch ${mov.title}`}
+                      >
+                        <img src={thumbUrl} alt={mov.title} loading="lazy" />
+                        {mov.durationMins && (
+                          <span className="rit-movement-card__duration">
+                            {mov.durationMins} MIN
+                          </span>
+                        )}
+                      </a>
+                    )}
+                    <div className="rit-movement-card__body">
+                      <div className="rit-movement-card__meta">
+                        <div className="rit-pill-group">
+                          <span className="rit-tag rit-tag--cobalt">{mov.category}</span>
+                          <span className="rit-tag">{MOVEMENT_ENERGY_LABELS[mov.energy]}</span>
+                        </div>
+                        <button
+                          type="button"
+                          className={`rit-icon-btn ${mov.favorite ? 'is-fav' : ''}`}
+                          onClick={() => handleToggleMovementFav(mov)}
+                          aria-label="Toggle favorite"
+                        >
+                          <Star size={14} fill={mov.favorite ? 'currentColor' : 'none'} />
+                        </button>
+                      </div>
+
+                      <h3 className="rit-movement-card__title">{mov.title}</h3>
+                      {mov.instructor && (
+                        <div className="rit-movement-card__instructor">{mov.instructor}</div>
+                      )}
+                      {mov.notes && <p className="rit-movement-card__notes">{mov.notes}</p>}
+
+                      <div className="rit-movement-card__actions">
+                        {mov.videoUrl ? (
+                          <a
+                            href={mov.videoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="rit-btn rit-btn--primary rit-btn--sm"
+                          >
+                            Watch <ExternalLink size={11} />
+                          </a>
+                        ) : (
+                          <span />
+                        )}
+
+                        <div className="rit-pill-group">
+                          <button
+                            type="button"
+                            className="rit-icon-btn"
+                            onClick={() => {
+                              setEditingMovement(mov);
+                              setIsMovementFormOpen(true);
+                            }}
+                            aria-label="Edit routine"
+                          >
+                            <Pencil size={13} />
+                          </button>
+                          <button
+                            type="button"
+                            className="rit-icon-btn"
+                            onClick={() => handleDeleteMovement(mov.id)}
+                            aria-label="Delete routine"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* ── TAB 3: JOY MENU + WEEKLY STRIP ─────────────── */}
+        {activeTab === 'joy' && (
+          <section>
+            {/* Mon–Sun Before/After Work Strip */}
+            <div className="rit-week-panel">
+              <div className="rit-week-panel__header">
+                <div>
+                  <span className="rit-overline">WEEKLY RHYTHM // BEFORE & AFTER WORK</span>
+                  <h2 className="rit-heading" style={{ fontSize: 24 }}>
+                    Things to look forward to this week
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  className="rit-btn rit-btn--ghost rit-btn--sm"
+                  onClick={handleClearWeek}
+                >
+                  <RotateCcw size={12} /> Clear Week
+                </button>
+              </div>
+
+              <div className="rit-week-grid">
+                {DAYS_OF_WEEK.map((d) => {
+                  const plan = weekPlan.find((w) => w.dayKey === d.key) || {
+                    dayKey: d.key,
+                    beforeWork: '',
+                    afterWork: '',
+                  };
+                  const isToday = d.key === todayKey;
+                  return (
+                    <div
+                      key={d.key}
+                      className={`rit-day-col ${isToday ? 'is-today' : ''}`}
+                    >
+                      <div className="rit-day-col__head">
+                        <span>{d.short}</span>
+                        {isToday && <span>TODAY</span>}
+                      </div>
+
+                      <div className="rit-day-slot">
+                        <label
+                          className="rit-day-slot__label"
+                          htmlFor={`before-${d.key}`}
+                        >
+                          Before Work
+                        </label>
+                        <textarea
+                          id={`before-${d.key}`}
+                          className="rit-day-slot__input"
+                          placeholder="Coffee walk, 15m stretch…"
+                          value={plan.beforeWork}
+                          onChange={(e) =>
+                            handleWeekChange(d.key, 'beforeWork', e.target.value)
+                          }
+                        />
+                      </div>
+
+                      <div className="rit-day-slot">
+                        <label
+                          className="rit-day-slot__label"
+                          htmlFor={`after-${d.key}`}
+                        >
+                          After Work
+                        </label>
+                        <textarea
+                          id={`after-${d.key}`}
+                          className="rit-day-slot__input"
+                          placeholder="Film night, dinner, walk…"
+                          value={plan.afterWork}
+                          onChange={(e) =>
+                            handleWeekChange(d.key, 'afterWork', e.target.value)
+                          }
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Joy Menu */}
+            <div className="rit-filters">
+              <div className="rit-pill-group">
+                {(['all', 'before_work', 'after_work', 'at_home', 'weekend'] as const).map(
+                  (slot) => (
+                    <button
+                      key={slot}
+                      type="button"
+                      className={`rit-pill ${joySlotFilter === slot ? 'is-active' : ''}`}
+                      onClick={() => setJoySlotFilter(slot)}
+                    >
+                      {slot === 'all' ? 'All Joys' : JOY_SLOT_LABELS[slot]}
+                    </button>
+                  )
+                )}
+              </div>
+
+              <button
+                type="button"
+                className="rit-btn rit-btn--primary rit-btn--sm"
+                onClick={handlePickForMe}
+              >
+                <Shuffle size={12} /> Pick for Me
+              </button>
+            </div>
+
+            {spotlightJoy && (
+              <div className="rit-spotlight">
+                <div>
+                  <span className="rit-overline">SUGGESTION FOR RIGHT NOW</span>
+                  <div className="rit-spotlight__title">{spotlightJoy.title}</div>
+                  {spotlightJoy.notes && (
+                    <p className="rit-spotlight__notes">{spotlightJoy.notes}</p>
+                  )}
+                </div>
+                <div className="rit-pill-group">
+                  <button
+                    type="button"
+                    className="rit-btn rit-btn--primary rit-btn--sm"
+                    onClick={() => slotJoyIntoDay(spotlightJoy, todayKey)}
+                  >
+                    + Slot into Today
+                  </button>
+                  <button
+                    type="button"
+                    className="rit-btn rit-btn--ghost rit-btn--sm"
+                    onClick={handlePickForMe}
+                  >
+                    Another
+                  </button>
+                  <button
+                    type="button"
+                    className="rit-icon-btn"
+                    onClick={() => setSpotlightJoy(null)}
+                    aria-label="Dismiss suggestion"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="rit-joy-grid">
+              {filteredJoys.map((joy) => (
+                <article key={joy.id} className="rit-joy-card">
+                  <div>
+                    <div className="rit-movement-card__meta">
+                      <div className="rit-pill-group">
+                        <span className="rit-tag rit-tag--cobalt">
+                          {JOY_SLOT_LABELS[joy.slot]}
+                        </span>
+                        <span className="rit-tag">{JOY_ENERGY_LABELS[joy.energy]}</span>
+                        {joy.duration && <span className="rit-tag">{joy.duration}</span>}
+                      </div>
+                      <button
+                        type="button"
+                        className={`rit-icon-btn ${joy.favorite ? 'is-fav' : ''}`}
+                        onClick={() => handleToggleJoyFav(joy)}
+                        aria-label="Toggle favorite"
+                      >
+                        <Star size={14} fill={joy.favorite ? 'currentColor' : 'none'} />
+                      </button>
+                    </div>
+                    <h3 className="rit-joy-card__title">{joy.title}</h3>
+                    {joy.notes && <p className="rit-joy-card__notes">{joy.notes}</p>}
+                  </div>
+
+                  <div className="rit-joy-card__footer">
+                    <button
+                      type="button"
+                      className="rit-btn rit-btn--ghost rit-btn--sm"
+                      onClick={() => slotJoyIntoDay(joy, todayKey)}
+                    >
+                      + Today
+                    </button>
+                    <div className="rit-pill-group">
+                      <button
+                        type="button"
+                        className="rit-icon-btn"
+                        onClick={() => {
+                          setEditingJoy(joy);
+                          setIsJoyFormOpen(true);
+                        }}
+                        aria-label="Edit joy"
+                      >
+                        <Pencil size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        className="rit-icon-btn"
+                        onClick={() => handleDeleteJoy(joy.id)}
+                        aria-label="Delete joy"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+      </main>
+
+      {/* ── PROTOCOL DETAIL CHECKLIST MODAL ──────────────── */}
+      {viewingProtocol && (
+        <div
+          className="rit-modal-backdrop"
+          onClick={() => setViewingProtocol(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="rit-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="rit-modal__head">
+              <div>
+                <span className="rit-overline">{viewingProtocol.category}</span>
+                <h2 className="rit-modal__title">{viewingProtocol.title}</h2>
+                {viewingProtocol.mantra && (
+                  <p className="rit-protocol-card__mantra" style={{ marginTop: 6 }}>
+                    “{viewingProtocol.mantra}”
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                className="rit-icon-btn"
+                onClick={() => setViewingProtocol(null)}
+                aria-label="Close"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {viewingProtocol.essentials.length > 0 && (
+              <div>
+                <span className="rit-overline">ON HAND</span>
+                <div className="rit-essentials">
+                  {viewingProtocol.essentials.map((item) => (
+                    <span key={item} className="rit-tag">
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div>
+              <span className="rit-overline">STEPS</span>
+              <ul className="rit-checklist">
+                {viewingProtocol.steps.map((step) => {
+                  const isDone = Boolean(
+                    checkedSteps[`${viewingProtocol.id}:${step.id}`]
+                  );
+                  return (
+                    <li
+                      key={step.id}
+                      className={`rit-checklist__item ${isDone ? 'is-done' : ''}`}
+                      onClick={() => toggleStep(viewingProtocol.id, step.id)}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isDone}
+                        onChange={() => toggleStep(viewingProtocol.id, step.id)}
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                      <span>{step.text}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+
+            {viewingProtocol.linkToJoy && (
+              <button
+                type="button"
+                className="rit-btn rit-btn--primary"
+                onClick={() => {
+                  setViewingProtocol(null);
+                  setActiveTab('joy');
+                }}
+              >
+                Open Joy Menu <ArrowRight size={14} />
+              </button>
+            )}
+
+            <div className="rit-modal__foot">
+              <button
+                type="button"
+                className="rit-btn rit-btn--ghost rit-btn--sm"
+                onClick={() => resetProtocolChecks(viewingProtocol)}
+              >
+                <RotateCcw size={12} /> Reset Checks
+              </button>
+              <div className="rit-pill-group">
+                <button
+                  type="button"
+                  className="rit-btn rit-btn--ghost rit-btn--sm"
+                  onClick={() => {
+                    setEditingProtocol(viewingProtocol);
+                    setIsProtocolFormOpen(true);
+                  }}
+                >
+                  <Pencil size={12} /> Edit
+                </button>
+                <button
+                  type="button"
+                  className="rit-btn rit-btn--danger rit-btn--sm"
+                  onClick={() => handleDeleteProtocol(viewingProtocol.id)}
+                >
+                  <Trash2 size={12} /> Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── PROTOCOL FORM MODAL ──────────────────────────── */}
+      {isProtocolFormOpen && (
+        <ProtocolFormModal
+          initial={editingProtocol}
+          nextOrder={protocols.length + 1}
+          onClose={() => {
+            setIsProtocolFormOpen(false);
+            setEditingProtocol(null);
+          }}
+          onSave={handleSaveProtocol}
+        />
+      )}
+
+      {/* ── MOVEMENT FORM MODAL ──────────────────────────── */}
+      {isMovementFormOpen && (
+        <MovementFormModal
+          initial={editingMovement}
+          nextOrder={movements.length + 1}
+          onClose={() => {
+            setIsMovementFormOpen(false);
+            setEditingMovement(null);
+          }}
+          onSave={handleSaveMovement}
+        />
+      )}
+
+      {/* ── JOY FORM MODAL ───────────────────────────────── */}
+      {isJoyFormOpen && (
+        <JoyFormModal
+          initial={editingJoy}
+          onClose={() => {
+            setIsJoyFormOpen(false);
+            setEditingJoy(null);
+          }}
+          onSave={handleSaveJoy}
+        />
+      )}
+    </div>
+  );
+};
+
+/* ── Inline Form Modals ──────────────────────────────────────────────────── */
+
+const ProtocolFormModal: React.FC<{
+  initial: RitualProtocol | null;
+  nextOrder: number;
+  onClose: () => void;
+  onSave: (p: RitualProtocol) => void;
+}> = ({ initial, nextOrder, onClose, onSave }) => {
+  const [title, setTitle] = useState(initial?.title || '');
+  const [category, setCategory] = useState(initial?.category || 'Recovery');
+  const [mantra, setMantra] = useState(initial?.mantra || '');
+  const [stepsText, setStepsText] = useState(
+    initial ? initial.steps.map((s) => s.text).join('\n') : ''
+  );
+  const [essentialsText, setEssentialsText] = useState(
+    initial ? initial.essentials.join(', ') : ''
+  );
+  const [linkToJoy, setLinkToJoy] = useState(initial?.linkToJoy ?? false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    const id = initial?.id || `proto-${Date.now()}`;
+    const steps = stepsText
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((text, idx) => ({ id: `${id}-s${idx}`, text }));
+    const essentials = essentialsText
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    onSave({
+      id,
+      title: title.trim(),
+      category: category.trim() || 'Recovery',
+      mantra: mantra.trim(),
+      steps,
+      essentials,
+      linkToJoy,
+      sortOrder: initial?.sortOrder ?? nextOrder,
+    });
+  };
+
+  return (
+    <div className="rit-modal-backdrop" onClick={onClose} role="dialog" aria-modal="true">
+      <div className="rit-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="rit-modal__head">
+          <h2 className="rit-modal__title">
+            {initial ? 'Edit Protocol' : 'New Protocol'}
+          </h2>
+          <button type="button" className="rit-icon-btn" onClick={onClose}>
+            <X size={18} />
+          </button>
+        </div>
+        <form className="rit-form" onSubmit={handleSubmit}>
+          <div className="rit-field-row">
+            <div className="rit-field">
+              <label>Title</label>
+              <input value={title} onChange={(e) => setTitle(e.target.value)} required />
+            </div>
+            <div className="rit-field">
+              <label>Category</label>
+              <input value={category} onChange={(e) => setCategory(e.target.value)} />
+            </div>
+          </div>
+          <div className="rit-field">
+            <label>Mantra / Tone</label>
+            <input
+              value={mantra}
+              onChange={(e) => setMantra(e.target.value)}
+              placeholder="Short gentle reminder…"
+            />
+          </div>
+          <div className="rit-field">
+            <label>Steps (one per line)</label>
+            <textarea
+              value={stepsText}
+              onChange={(e) => setStepsText(e.target.value)}
+              placeholder="Make ginger tea&#10;Take a hot shower&#10;Rest early"
+            />
+          </div>
+          <div className="rit-field">
+            <label>Essentials (comma-separated)</label>
+            <input
+              value={essentialsText}
+              onChange={(e) => setEssentialsText(e.target.value)}
+              placeholder="Tea, Electrolytes, Humidifier"
+            />
+          </div>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
+            <input
+              type="checkbox"
+              checked={linkToJoy}
+              onChange={(e) => setLinkToJoy(e.target.checked)}
+            />
+            Show “Open Joy Menu” shortcut inside this protocol
+          </label>
+          <div className="rit-modal__foot">
+            <button type="button" className="rit-btn rit-btn--ghost" onClick={onClose}>
+              Cancel
+            </button>
+            <button type="submit" className="rit-btn rit-btn--primary">
+              Save Protocol
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+const MovementFormModal: React.FC<{
+  initial: RitualMovement | null;
+  nextOrder: number;
+  onClose: () => void;
+  onSave: (m: RitualMovement) => void;
+}> = ({ initial, nextOrder, onClose, onSave }) => {
+  const [title, setTitle] = useState(initial?.title || '');
+  const [instructor, setInstructor] = useState(initial?.instructor || 'Camilla Manor');
+  const [category, setCategory] = useState(initial?.category || 'Mobility');
+  const [energy, setEnergy] = useState<MovementEnergy>(initial?.energy || 'gentle');
+  const [durationMins, setDurationMins] = useState(
+    initial?.durationMins ? String(initial.durationMins) : '15'
+  );
+  const [videoUrl, setVideoUrl] = useState(initial?.videoUrl || '');
+  const [notes, setNotes] = useState(initial?.notes || '');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    onSave({
+      id: initial?.id || `mov-${Date.now()}`,
+      title: title.trim(),
+      instructor: instructor.trim(),
+      category: category.trim() || 'Stretch',
+      energy,
+      durationMins: durationMins ? Number(durationMins) : null,
+      videoUrl: videoUrl.trim(),
+      steps: initial?.steps || [],
+      notes: notes.trim(),
+      favorite: initial?.favorite ?? false,
+      sortOrder: initial?.sortOrder ?? nextOrder,
+    });
+  };
+
+  return (
+    <div className="rit-modal-backdrop" onClick={onClose} role="dialog" aria-modal="true">
+      <div className="rit-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="rit-modal__head">
+          <h2 className="rit-modal__title">
+            {initial ? 'Edit Routine' : 'New Movement Routine'}
+          </h2>
+          <button type="button" className="rit-icon-btn" onClick={onClose}>
+            <X size={18} />
+          </button>
+        </div>
+        <form className="rit-form" onSubmit={handleSubmit}>
+          <div className="rit-field">
+            <label>Title</label>
+            <input value={title} onChange={(e) => setTitle(e.target.value)} required />
+          </div>
+          <div className="rit-field-row">
+            <div className="rit-field">
+              <label>Instructor</label>
+              <input value={instructor} onChange={(e) => setInstructor(e.target.value)} />
+            </div>
+            <div className="rit-field">
+              <label>Category</label>
+              <input value={category} onChange={(e) => setCategory(e.target.value)} />
+            </div>
+          </div>
+          <div className="rit-field-row">
+            <div className="rit-field">
+              <label>Energy</label>
+              <select
+                value={energy}
+                onChange={(e) => setEnergy(e.target.value as MovementEnergy)}
+              >
+                <option value="gentle">Gentle</option>
+                <option value="moderate">Moderate</option>
+                <option value="energizing">Energizing</option>
+              </select>
+            </div>
+            <div className="rit-field">
+              <label>Duration (mins)</label>
+              <input
+                type="number"
+                min={1}
+                value={durationMins}
+                onChange={(e) => setDurationMins(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="rit-field">
+            <label>YouTube / Video URL</label>
+            <input
+              type="url"
+              value={videoUrl}
+              onChange={(e) => setVideoUrl(e.target.value)}
+              placeholder="https://www.youtube.com/watch?v=..."
+            />
+          </div>
+          <div className="rit-field">
+            <label>Notes</label>
+            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} />
+          </div>
+          <div className="rit-modal__foot">
+            <button type="button" className="rit-btn rit-btn--ghost" onClick={onClose}>
+              Cancel
+            </button>
+            <button type="submit" className="rit-btn rit-btn--primary">
+              Save Routine
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+const JoyFormModal: React.FC<{
+  initial: RitualJoy | null;
+  onClose: () => void;
+  onSave: (j: RitualJoy) => void;
+}> = ({ initial, onClose, onSave }) => {
+  const [title, setTitle] = useState(initial?.title || '');
+  const [slot, setSlot] = useState<JoySlot>(initial?.slot || 'after_work');
+  const [energy, setEnergy] = useState<JoyEnergy>(initial?.energy || 'gentle');
+  const [duration, setDuration] = useState(initial?.duration || '');
+  const [notes, setNotes] = useState(initial?.notes || '');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    onSave({
+      id: initial?.id || `joy-${Date.now()}`,
+      title: title.trim(),
+      slot,
+      energy,
+      duration: duration.trim(),
+      notes: notes.trim(),
+      favorite: initial?.favorite ?? false,
+    });
+  };
+
+  return (
+    <div className="rit-modal-backdrop" onClick={onClose} role="dialog" aria-modal="true">
+      <div className="rit-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="rit-modal__head">
+          <h2 className="rit-modal__title">{initial ? 'Edit Joy' : 'Add to Joy Menu'}</h2>
+          <button type="button" className="rit-icon-btn" onClick={onClose}>
+            <X size={18} />
+          </button>
+        </div>
+        <form className="rit-form" onSubmit={handleSubmit}>
+          <div className="rit-field">
+            <label>Activity</label>
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Sunset walk, solo coffee + book…"
+              required
+            />
+          </div>
+          <div className="rit-field-row">
+            <div className="rit-field">
+              <label>Best Time</label>
+              <select value={slot} onChange={(e) => setSlot(e.target.value as JoySlot)}>
+                <option value="before_work">Before Work</option>
+                <option value="after_work">After Work</option>
+                <option value="at_home">At Home</option>
+                <option value="weekend">Weekend</option>
+              </select>
+            </div>
+            <div className="rit-field">
+              <label>Energy Needed</label>
+              <select
+                value={energy}
+                onChange={(e) => setEnergy(e.target.value as JoyEnergy)}
+              >
+                <option value="zero">Zero Energy</option>
+                <option value="gentle">Gentle</option>
+                <option value="energizing">Energizing</option>
+              </select>
+            </div>
+          </div>
+          <div className="rit-field">
+            <label>Duration (optional)</label>
+            <input
+              value={duration}
+              onChange={(e) => setDuration(e.target.value)}
+              placeholder="30m, 1h…"
+            />
+          </div>
+          <div className="rit-field">
+            <label>Notes</label>
+            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} />
+          </div>
+          <div className="rit-modal__foot">
+            <button type="button" className="rit-btn rit-btn--ghost" onClick={onClose}>
+              Cancel
+            </button>
+            <button type="submit" className="rit-btn rit-btn--primary">
+              Save Joy
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default RitualsApp;

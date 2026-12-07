@@ -1,0 +1,270 @@
+import { getSupabaseClient, getAuthSession } from '@archival/supabase';
+import type {
+  DayKey,
+  JoyEnergy,
+  JoySlot,
+  MovementEnergy,
+  ProtocolStep,
+  RitualJoy,
+  RitualMovement,
+  RitualProtocol,
+  WeekDayPlan,
+} from './types';
+import { DAYS_OF_WEEK } from './types';
+
+const OWNER_UUID = 'dcd2012e-9bf4-4ca0-a423-276b1ed656b6';
+
+const LS_KEYS = {
+  protocols: 'archival_rituals_protocols_v1',
+  movements: 'archival_rituals_movements_v1',
+  joys: 'archival_rituals_joys_v1',
+  week: 'archival_rituals_week_v1',
+  checked: 'archival_rituals_checked_v1',
+};
+
+export function readLocal<T>(key: keyof typeof LS_KEYS, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(LS_KEYS[key]);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+export function writeLocal<T>(key: keyof typeof LS_KEYS, value: T): void {
+  try {
+    localStorage.setItem(LS_KEYS[key], JSON.stringify(value));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function parseSteps(raw: unknown): ProtocolStep[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((item, idx) => {
+      if (typeof item === 'string') return { id: `step-${idx}`, text: item };
+      if (item && typeof item === 'object' && 'text' in item) {
+        const o = item as { id?: unknown; text?: unknown };
+        return { id: String(o.id || `step-${idx}`), text: String(o.text || '') };
+      }
+      return null;
+    })
+    .filter((s): s is ProtocolStep => Boolean(s && s.text.trim()));
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function mapProtocolRow(r: Record<string, any>): RitualProtocol {
+  return {
+    id: String(r.id),
+    title: String(r.title || 'Untitled Protocol'),
+    mantra: String(r.mantra || ''),
+    category: String(r.category || 'Recovery'),
+    steps: parseSteps(r.steps),
+    essentials: Array.isArray(r.essentials) ? r.essentials.map(String) : [],
+    linkToJoy: Boolean(r.link_to_joy),
+    sortOrder: Number(r.sort_order ?? 0),
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+  };
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function mapMovementRow(r: Record<string, any>): RitualMovement {
+  const energy = r.energy === 'moderate' || r.energy === 'energizing' ? r.energy : 'gentle';
+  return {
+    id: String(r.id),
+    title: String(r.title || 'Untitled Routine'),
+    instructor: String(r.instructor || ''),
+    category: String(r.category || 'Stretch'),
+    energy: energy as MovementEnergy,
+    durationMins: r.duration_mins != null ? Number(r.duration_mins) : null,
+    videoUrl: String(r.video_url || ''),
+    steps: parseSteps(r.steps),
+    notes: String(r.notes || ''),
+    favorite: Boolean(r.favorite),
+    sortOrder: Number(r.sort_order ?? 0),
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+  };
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function mapJoyRow(r: Record<string, any>): RitualJoy {
+  const slot: JoySlot =
+    r.slot === 'before_work' || r.slot === 'after_work' || r.slot === 'at_home' || r.slot === 'weekend'
+      ? r.slot
+      : 'after_work';
+  const energy: JoyEnergy =
+    r.energy === 'zero' || r.energy === 'gentle' || r.energy === 'energizing'
+      ? r.energy
+      : 'gentle';
+  return {
+    id: String(r.id),
+    title: String(r.title || 'Untitled Joy'),
+    slot,
+    energy,
+    duration: String(r.duration || ''),
+    notes: String(r.notes || ''),
+    favorite: Boolean(r.favorite),
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+  };
+}
+
+export async function fetchAllRitualsCloud(): Promise<{
+  protocols: RitualProtocol[];
+  movements: RitualMovement[];
+  joys: RitualJoy[];
+  week: WeekDayPlan[];
+} | null> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return null;
+  const session = await getAuthSession();
+  if (!session?.user) return null;
+
+  try {
+    const [pRes, mRes, jRes, wRes] = await Promise.all([
+      supabase.from('ritual_protocols').select('*').order('sort_order', { ascending: true }),
+      supabase.from('ritual_movements').select('*').order('sort_order', { ascending: true }),
+      supabase.from('ritual_joys').select('*').order('created_at', { ascending: true }),
+      supabase.from('ritual_week_plan').select('*'),
+    ]);
+
+    if (pRes.error || mRes.error || jRes.error || wRes.error) {
+      return null;
+    }
+
+    const weekMap = new Map<string, WeekDayPlan>();
+    for (const row of wRes.data || []) {
+      weekMap.set(String(row.day_key), {
+        dayKey: String(row.day_key) as DayKey,
+        beforeWork: String(row.before_work || ''),
+        afterWork: String(row.after_work || ''),
+        updatedAt: row.updated_at,
+      });
+    }
+
+    const week: WeekDayPlan[] = DAYS_OF_WEEK.map(
+      (d) => weekMap.get(d.key) || { dayKey: d.key, beforeWork: '', afterWork: '' }
+    );
+
+    return {
+      protocols: (pRes.data || []).map(mapProtocolRow),
+      movements: (mRes.data || []).map(mapMovementRow),
+      joys: (jRes.data || []).map(mapJoyRow),
+      week,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function upsertProtocolCloud(p: RitualProtocol): Promise<boolean> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return false;
+  const session = await getAuthSession();
+  if (!session?.user) return false;
+  const now = new Date().toISOString();
+  const { error } = await supabase.from('ritual_protocols').upsert({
+    id: p.id,
+    user_id: session.user.id || OWNER_UUID,
+    title: p.title.trim(),
+    mantra: p.mantra.trim(),
+    category: p.category.trim() || 'Recovery',
+    steps: p.steps,
+    essentials: p.essentials,
+    link_to_joy: p.linkToJoy,
+    sort_order: p.sortOrder,
+    updated_at: now,
+  });
+  return !error;
+}
+
+export async function deleteProtocolCloud(id: string): Promise<boolean> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return false;
+  const session = await getAuthSession();
+  if (!session?.user) return false;
+  const { error } = await supabase.from('ritual_protocols').delete().eq('id', id);
+  return !error;
+}
+
+export async function upsertMovementCloud(m: RitualMovement): Promise<boolean> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return false;
+  const session = await getAuthSession();
+  if (!session?.user) return false;
+  const now = new Date().toISOString();
+  const { error } = await supabase.from('ritual_movements').upsert({
+    id: m.id,
+    user_id: session.user.id || OWNER_UUID,
+    title: m.title.trim(),
+    instructor: m.instructor.trim(),
+    category: m.category.trim() || 'Stretch',
+    energy: m.energy,
+    duration_mins: m.durationMins,
+    video_url: m.videoUrl.trim(),
+    steps: m.steps,
+    notes: m.notes.trim(),
+    favorite: m.favorite,
+    sort_order: m.sortOrder,
+    updated_at: now,
+  });
+  return !error;
+}
+
+export async function deleteMovementCloud(id: string): Promise<boolean> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return false;
+  const session = await getAuthSession();
+  if (!session?.user) return false;
+  const { error } = await supabase.from('ritual_movements').delete().eq('id', id);
+  return !error;
+}
+
+export async function upsertJoyCloud(j: RitualJoy): Promise<boolean> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return false;
+  const session = await getAuthSession();
+  if (!session?.user) return false;
+  const now = new Date().toISOString();
+  const { error } = await supabase.from('ritual_joys').upsert({
+    id: j.id,
+    user_id: session.user.id || OWNER_UUID,
+    title: j.title.trim(),
+    slot: j.slot,
+    energy: j.energy,
+    duration: j.duration.trim(),
+    notes: j.notes.trim(),
+    favorite: j.favorite,
+    updated_at: now,
+  });
+  return !error;
+}
+
+export async function deleteJoyCloud(id: string): Promise<boolean> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return false;
+  const session = await getAuthSession();
+  if (!session?.user) return false;
+  const { error } = await supabase.from('ritual_joys').delete().eq('id', id);
+  return !error;
+}
+
+export async function upsertWeekDayCloud(day: WeekDayPlan): Promise<boolean> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return false;
+  const session = await getAuthSession();
+  if (!session?.user) return false;
+  const now = new Date().toISOString();
+  const { error } = await supabase.from('ritual_week_plan').upsert({
+    day_key: day.dayKey,
+    user_id: session.user.id || OWNER_UUID,
+    before_work: day.beforeWork,
+    after_work: day.afterWork,
+    updated_at: now,
+  });
+  return !error;
+}

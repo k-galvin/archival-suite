@@ -10,7 +10,8 @@ export type SuiteAppId =
   | 'recipes'
   | 'beauty'
   | 'cinema'
-  | 'books';
+  | 'books'
+  | 'rituals';
 
 export interface SuiteVolume {
   id: SuiteAppId;
@@ -78,6 +79,14 @@ export const ARCHIVAL_VOLUMES: SuiteVolume[] = [
     subtitle: 'Culinary & Kitchen Index',
     description: 'Personal recipe archive, cook mode, ingredient scaling, and culinary notes.',
     path: '/recipes',
+  },
+  {
+    id: 'rituals',
+    volume: 'VOL. 08',
+    name: 'Rituals',
+    subtitle: 'Protocols, Movement & Joy',
+    description: 'State-based care playbooks, Camilla Manor stretch & mobility library, and weekly joy menu.',
+    path: '/rituals',
   },
 ];
 

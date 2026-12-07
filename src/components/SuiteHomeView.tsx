@@ -12,6 +12,7 @@ const MOBILE_VOLUMES: { id: SuiteAppId; vol: string; label: string }[] = [
   { id: 'books', vol: '05', label: 'Books' },
   { id: 'cinema', vol: '06', label: 'Cinema' },
   { id: 'recipes', vol: '07', label: 'Recipes' },
+  { id: 'rituals', vol: '08', label: 'Rituals' },
 ];
 
 interface SuiteHomeViewProps {
