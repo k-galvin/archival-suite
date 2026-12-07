@@ -84,8 +84,8 @@ export const ARCHIVAL_VOLUMES: SuiteVolume[] = [
     id: 'rituals',
     volume: 'VOL. 08',
     name: 'Rituals',
-    subtitle: 'Protocols, Movement & Joy',
-    description: 'State-based care playbooks, Camilla Manor stretch & mobility library, and weekly joy menu.',
+    subtitle: 'Protocols, Movement & Leisure',
+    description: 'State-based care playbooks, Camilla Manor stretch & mobility library, and weekly leisure rhythm.',
     path: '/rituals',
   },
 ];

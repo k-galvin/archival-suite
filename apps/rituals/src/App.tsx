@@ -324,7 +324,7 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                   ? 'Add Protocol'
                   : activeTab === 'movement'
                     ? 'Add Routine'
-                    : 'Add Joy'}
+                    : 'Add Idea'}
               </span>
             </button>
           </div>
@@ -350,7 +350,7 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                 className={`rit-tab ${activeTab === 'joy' ? 'is-active' : ''}`}
                 onClick={() => setActiveTab('joy')}
               >
-                Joy <span className="rit-tab__count">{joys.length}</span>
+                Leisure <span className="rit-tab__count">{joys.length}</span>
               </button>
             </nav>
           </div>
@@ -393,7 +393,7 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                     <div>
                       <div className="rit-protocol-card__top">
                         <span className="rit-tag rit-tag--cobalt">{proto.category}</span>
-                        {proto.linkToJoy && <span className="rit-tag">Links to Joy</span>}
+                        {proto.linkToJoy && <span className="rit-tag">Links to Leisure</span>}
                       </div>
                       <h2 className="rit-protocol-card__title">{proto.title}</h2>
                       {proto.mantra && (
@@ -633,7 +633,7 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                       className={`rit-pill ${joySlotFilter === slot ? 'is-active' : ''}`}
                       onClick={() => setJoySlotFilter(slot)}
                     >
-                      {slot === 'all' ? 'All Joys' : JOY_SLOT_LABELS[slot]}
+                      {slot === 'all' ? 'All' : JOY_SLOT_LABELS[slot]}
                     </button>
                   )
                 )}
@@ -823,7 +823,7 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                   setActiveTab('joy');
                 }}
               >
-                Open Joy Menu <ArrowRight size={14} />
+                Open Leisure <ArrowRight size={14} />
               </button>
             )}
 
@@ -997,7 +997,7 @@ const ProtocolFormModal: React.FC<{
               checked={linkToJoy}
               onChange={(e) => setLinkToJoy(e.target.checked)}
             />
-            Show “Open Joy Menu” shortcut inside this protocol
+            Show “Open Leisure” shortcut inside this protocol
           </label>
           <div className="rit-modal__foot">
             <button type="button" className="rit-btn rit-btn--ghost" onClick={onClose}>
@@ -1151,7 +1151,7 @@ const JoyFormModal: React.FC<{
     <div className="rit-modal-backdrop" onClick={onClose} role="dialog" aria-modal="true">
       <div className="rit-modal" onClick={(e) => e.stopPropagation()}>
         <div className="rit-modal__head">
-          <h2 className="rit-modal__title">{initial ? 'Edit Joy' : 'Add to Joy Menu'}</h2>
+          <h2 className="rit-modal__title">{initial ? 'Edit Idea' : 'Add to Leisure'}</h2>
           <button type="button" className="rit-icon-btn" onClick={onClose}>
             <X size={18} />
           </button>
@@ -1205,7 +1205,7 @@ const JoyFormModal: React.FC<{
               Cancel
             </button>
             <button type="submit" className="rit-btn rit-btn--primary">
-              Save Joy
+              Save
             </button>
           </div>
         </form>
