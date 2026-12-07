@@ -792,8 +792,27 @@
     }
   }
 
-  .rit-checklist__text {
+  .rit-checklist__body {
     flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .rit-checklist__text {
+    color: inherit;
+  }
+
+  .rit-checklist__why {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--rit-muted);
+    text-decoration: none;
+
+    .is-done & {
+      color: var(--rit-subtle);
+      opacity: 0.7;
+    }
   }
 
   .rit-checklist__video-link {

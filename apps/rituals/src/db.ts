@@ -46,8 +46,9 @@ function parseSteps(raw: unknown): ProtocolStep[] {
     .map((item, idx) => {
       if (typeof item === 'string') return { id: `step-${idx}`, text: item };
       if (item && typeof item === 'object' && 'text' in item) {
-        const o = item as { id?: unknown; text?: unknown };
-        return { id: String(o.id || `step-${idx}`), text: String(o.text || '') };
+        const o = item as { id?: unknown; text?: unknown; why?: unknown };
+        const why = typeof o.why === 'string' && o.why.trim() ? o.why.trim() : undefined;
+        return { id: String(o.id || `step-${idx}`), text: String(o.text || ''), ...(why ? { why } : {}) };
       }
       return null;
     })

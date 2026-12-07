@@ -850,7 +850,12 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                         onChange={() => toggleStep(viewingProtocol.id, step.id)}
                         onClick={(e) => e.stopPropagation()}
                       />
-                      <span className="rit-checklist__text">{step.text}</span>
+                      <div className="rit-checklist__body">
+                        <span className="rit-checklist__text">{step.text}</span>
+                        {step.why && (
+                          <span className="rit-checklist__why">{step.why}</span>
+                        )}
+                      </div>
                       {linkedMov && (
                         <a
                           href={linkedMov.videoUrl}
@@ -967,7 +972,11 @@ const ProtocolFormModal: React.FC<{
   const [category, setCategory] = useState(initial?.category || 'Recovery');
   const [mantra, setMantra] = useState(initial?.mantra || '');
   const [stepsText, setStepsText] = useState(
-    initial ? initial.steps.map((s) => s.text).join('\n') : ''
+    initial
+      ? initial.steps
+          .map((s) => (s.why ? `${s.text} | ${s.why}` : s.text))
+          .join('\n')
+      : ''
   );
   const [essentialsText, setEssentialsText] = useState(
     initial ? initial.essentials.join(', ') : ''
@@ -982,7 +991,13 @@ const ProtocolFormModal: React.FC<{
       .split('\n')
       .map((line) => line.trim())
       .filter(Boolean)
-      .map((text, idx) => ({ id: `${id}-s${idx}`, text }));
+      .map((line, idx) => {
+        const [rawText, ...rest] = line.split('|');
+        const text = rawText.trim();
+        const why = rest.join('|').trim();
+        return { id: `${id}-s${idx}`, text, ...(why ? { why } : {}) };
+      })
+      .filter((s) => s.text);
     const essentials = essentialsText
       .split(',')
       .map((s) => s.trim())
@@ -1031,7 +1046,7 @@ const ProtocolFormModal: React.FC<{
             />
           </div>
           <div className="rit-field">
-            <label>Steps (one per line)</label>
+            <label>Steps (one per line; optional “| why” note)</label>
             <textarea
               value={stepsText}
               onChange={(e) => setStepsText(e.target.value)}

@@ -1,6 +1,7 @@
 export interface ProtocolStep {
   id: string;
   text: string;
+  why?: string;
 }
 
 export interface RitualProtocol {
