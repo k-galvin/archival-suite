@@ -269,7 +269,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'after_work',
     energy: 'gentle',
     duration: '40m',
-    notes: 'Change out of work clothes first to mark the shift into evening, then take an unhurried loop through the neighborhood or by the water as the light softens.',
+    notes: 'Change out of work clothes first to mark the shift into evening, then take an unhurried stroll through the neighborhood or by the water as the light softens.',
     favorite: true,
   },
   {
@@ -417,7 +417,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'weekend',
     energy: 'energizing',
     duration: '1.5h',
-    notes: 'Do a slow morning loop for seasonal produce, fresh bread, and one small bouquet of flowers for the table, with an iced coffee in hand.',
+    notes: 'Wander the stalls for seasonal produce, fresh bread, and one small bouquet of flowers for the table, with an iced coffee in hand.',
     favorite: true,
   },
   {
@@ -440,7 +440,7 @@ export const SEED_JOYS: RitualJoy[] = [
   },
   {
     id: 'joy-vintage-shopping',
-    title: 'Vintage Loop',
+    title: 'Vintage Shopping',
     slot: 'weekend',
     energy: 'gentle',
     duration: '2h',
