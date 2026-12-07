@@ -289,15 +289,15 @@
 
   /* 8. Peppermint Tea Packet -> Rituals */
   .item-tea {
-    left: 21.5%;
-    top: 50%;
-    width: 11%;
-    transform: rotate(-14deg);
-    z-index: 20;
+    left: 20.5%;
+    top: 35%;
+    width: 10.5%;
+    transform: rotate(-16deg);
+    z-index: 26;
 
     &:hover,
     &:focus-visible {
-      transform: rotate(-9deg) translate(-10px, -22px) scale(1.07);
+      transform: rotate(-10deg) translate(-8px, -20px) scale(1.08);
     }
   }
 }

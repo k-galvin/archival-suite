@@ -440,7 +440,7 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                         <span>{proto.category}</span>
                       </div>
                       <div className="rit-protocol-card__art">
-                        <ProtocolIllustration id={proto.id} title={proto.title} size={44} />
+                        <ProtocolIllustration id={proto.id} title={proto.title} size={76} />
                       </div>
                     </div>
 
@@ -890,7 +890,7 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                   <ProtocolIllustration
                     id={viewingProtocol.id}
                     title={viewingProtocol.title}
-                    size={42}
+                    size={62}
                   />
                 </div>
                 <div>
