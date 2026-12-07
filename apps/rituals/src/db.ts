@@ -102,7 +102,7 @@ function mapJoyRow(r: Record<string, any>): RitualJoy {
       : 'gentle';
   return {
     id: String(r.id),
-    title: String(r.title || 'Untitled Joy'),
+    title: String(r.title || 'Untitled Idea'),
     slot,
     energy,
     duration: String(r.duration || ''),

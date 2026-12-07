@@ -46,7 +46,7 @@ export const SEED_PROTOCOLS: RitualProtocol[] = [
       { id: 'fd-1', text: 'Drink a glass of water and wash your face or take a warm shower' },
       { id: 'fd-2', text: 'Step outside for 10 minutes of daylight (no destination required)' },
       { id: 'fd-3', text: 'Text or call one friend—even just a voice note' },
-      { id: 'fd-4', text: 'Pick one low-friction anchor from the Joy Menu below' },
+      { id: 'fd-4', text: 'Pick one low-friction anchor from Leisure below' },
     ],
   },
   {
@@ -71,7 +71,7 @@ export const SEED_PROTOCOLS: RitualProtocol[] = [
     category: 'Rhythm',
     sortOrder: 5,
     linkToJoy: true,
-    essentials: ['Fresh sheets', 'Groceries', 'Weekly Joy Strip'],
+    essentials: ['Fresh sheets', 'Groceries', 'Weekly Leisure Strip'],
     steps: [
       { id: 'sr-1', text: 'Change sheets and put away any stray laundry' },
       { id: 'sr-2', text: 'Clear kitchen counters and prep 1–2 easy weekday breakfasts/lunches' },
