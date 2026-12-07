@@ -213,7 +213,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'before_work',
     energy: 'zero',
     duration: '20m',
-    notes: 'Sit in the morning sunlight with a mug of coffee and read twenty unhurried pages from VOL. 05 Books before opening emails or checking notifications.',
+    notes: 'Sit in the morning sunlight with a mug of coffee and read twenty unhurried pages of your current book before opening emails or checking notifications.',
     favorite: true,
   },
   {
@@ -323,7 +323,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'after_work',
     energy: 'energizing',
     duration: '1.5h',
-    notes: 'Pick a cozy wine bar or dessert spot from Field Guide and linger over a glass and small plates with a friend.',
+    notes: 'Pick a cozy neighborhood wine bar or dessert spot and linger over a glass and small plates with a friend.',
     favorite: false,
   },
   {
@@ -341,7 +341,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'after_work',
     energy: 'gentle',
     duration: '1h',
-    notes: 'Put on a great playlist, pour a glass of wine or sparkling water, and cook something cozy from VOL. 07 Recipes without rushing.',
+    notes: 'Put on a great playlist, pour a glass of wine or sparkling water, and cook a favorite cozy dinner without rushing.',
     favorite: false,
   },
   {
@@ -350,7 +350,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'after_work',
     energy: 'zero',
     duration: '2h',
-    notes: 'Pick a film from VOL. 06 Cinema, make a simple good dinner, dim the lights, and put your phone in another room for two uninterrupted hours.',
+    notes: 'Pick a great film, make a simple dinner, dim the lights, and put your phone in another room for two uninterrupted hours.',
     favorite: true,
   },
 
@@ -361,7 +361,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'at_home',
     energy: 'gentle',
     duration: '1h',
-    notes: 'Make a low-effort batch of cookies, banana bread, or focaccia from VOL. 07 Recipes so the whole place smells warm and cozy.',
+    notes: 'Make a low-effort batch of cookies, banana bread, or focaccia so the whole place smells warm and cozy.',
     favorite: false,
   },
   {
@@ -399,7 +399,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'weekend',
     energy: 'energizing',
     duration: '6h',
-    notes: 'Drive up for a museum exhibition, a long lunch on the Eastside or Westside, vintage browsing, and an afternoon coffee stop from Field Guide.',
+    notes: 'Drive up for a museum exhibition, a long lunch on the Eastside or Westside, vintage browsing, and an afternoon coffee stop.',
     favorite: false,
   },
   {
@@ -426,7 +426,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'weekend',
     energy: 'gentle',
     duration: '2.5h',
-    notes: 'Bring a towel, sunscreen, a cold drink, and a book from VOL. 05 Books—read a few chapters, take a dip, and let the afternoon stretch out.',
+    notes: 'Bring a towel, sunscreen, a cold drink, and a good book—read a few chapters, take a dip, and let the afternoon stretch out.',
     favorite: false,
   },
   {
