@@ -60,6 +60,48 @@ function extractYouTubeId(url: string): string | null {
   return m ? m[1] : null;
 }
 
+function findLinkedMovement(
+  stepText: string,
+  movements: RitualMovement[]
+): RitualMovement | null {
+  const lower = stepText.toLowerCase();
+  const isStretchOrMov =
+    lower.includes('camilla manor') ||
+    lower.includes('stretch') ||
+    lower.includes('mobility') ||
+    lower.includes('upper back');
+  if (!isStretchOrMov) return null;
+
+  const withVideo = movements.filter((m) => Boolean(m.videoUrl));
+  if (withVideo.length === 0) return null;
+
+  // Match duration mentioned in step (e.g. "7-min", "15-minute", "25 min")
+  const durMatch = lower.match(/\b(\d+)\s*[-\s]?(?:min|minute)/);
+  const mins = durMatch ? Number(durMatch[1]) : null;
+
+  let best: RitualMovement | null = null;
+  let bestScore = 0;
+
+  for (const m of withVideo) {
+    let score = 0;
+    const mTitle = m.title.toLowerCase();
+    if (mins !== null && m.durationMins === mins) score += 6;
+    if (lower.includes('hip') && mTitle.includes('hip')) score += 4;
+    if ((lower.includes('upper back') || lower.includes('neck') || lower.includes('desk')) && (mTitle.includes('upper back') || mTitle.includes('desk'))) score += 5;
+    if ((lower.includes('sleep') || lower.includes('evening')) && (mTitle.includes('sleep') || mTitle.includes('evening'))) score += 5;
+    if (lower.includes('gentle') && mTitle.includes('gentle')) score += 2;
+    if (lower.includes('full-body') && mTitle.includes('full-body')) score += 3;
+    if (lower.includes('full body') && mTitle.includes('full body')) score += 3;
+    if (lower.includes('morning') && mTitle.includes('morning')) score += 2;
+    if (score > bestScore) {
+      bestScore = score;
+      best = m;
+    }
+  }
+
+  return bestScore >= 5 ? best : null;
+}
+
 export interface RitualsAppProps {
   embedded?: boolean;
 }
@@ -795,6 +837,7 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                   const isDone = Boolean(
                     checkedSteps[`${viewingProtocol.id}:${step.id}`]
                   );
+                  const linkedMov = findLinkedMovement(step.text, movements);
                   return (
                     <li
                       key={step.id}
@@ -807,7 +850,19 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                         onChange={() => toggleStep(viewingProtocol.id, step.id)}
                         onClick={(e) => e.stopPropagation()}
                       />
-                      <span>{step.text}</span>
+                      <span className="rit-checklist__text">{step.text}</span>
+                      {linkedMov && (
+                        <a
+                          href={linkedMov.videoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rit-checklist__video-link"
+                          onClick={(e) => e.stopPropagation()}
+                          title={`Watch ${linkedMov.title}`}
+                        >
+                          Watch <ExternalLink size={11} />
+                        </a>
+                      )}
                     </li>
                   );
                 })}

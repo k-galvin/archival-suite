@@ -792,6 +792,33 @@
     }
   }
 
+  .rit-checklist__text {
+    flex: 1;
+  }
+
+  .rit-checklist__video-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border: 1px solid rgba(0, 71, 171, 0.35);
+    background: var(--rit-cobalt-soft);
+    color: var(--rit-cobalt);
+    font-family: var(--rit-font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 0.15s ease, color 0.15s ease;
+
+    &:hover {
+      background: var(--rit-cobalt);
+      color: #ffffff;
+    }
+  }
+
   .rit-essentials {
     display: flex;
     flex-wrap: wrap;
