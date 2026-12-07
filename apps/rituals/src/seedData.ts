@@ -282,6 +282,15 @@ export const SEED_JOYS: RitualJoy[] = [
     favorite: false,
   },
   {
+    id: 'joy-sauna',
+    title: 'Sauna',
+    slot: 'after_work',
+    energy: 'gentle',
+    duration: '1h',
+    notes: 'Book a sauna and cold plunge session or unwind in the steam room.',
+    favorite: false,
+  },
+  {
     id: 'joy-inperson-friend',
     title: 'Coffee with Friends',
     slot: 'after_work',
