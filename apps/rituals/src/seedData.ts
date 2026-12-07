@@ -213,7 +213,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'before_work',
     energy: 'zero',
     duration: '20m',
-    notes: 'Coffee in the morning sun and twenty pages of your book before checking emails.',
+    notes: 'Coffee in the morning sun and twenty pages of your current book.',
     favorite: true,
   },
   {
@@ -222,7 +222,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'before_work',
     energy: 'gentle',
     duration: '30m',
-    notes: 'Leave your phone in your pocket and walk to a neighborhood bakery for a pastry and coffee.',
+    notes: 'Walk to a neighborhood bakery for a warm pastry and an espresso.',
     favorite: true,
   },
   {
@@ -231,7 +231,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'before_work',
     energy: 'gentle',
     duration: '20m',
-    notes: 'Make a cup of matcha or tea and do a 10-minute Camilla Manor stretch before screens.',
+    notes: 'Make a cup of matcha or tea and do a 10-minute Camilla Manor stretch.',
     favorite: false,
   },
   {
@@ -249,7 +249,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'before_work',
     energy: 'energizing',
     duration: '1h',
-    notes: 'Take a reformer or mat Pilates class to start the day feeling grounded and energized.',
+    notes: 'Take a reformer or mat Pilates class to kick off the morning.',
     favorite: false,
   },
   {
@@ -269,7 +269,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'after_work',
     energy: 'gentle',
     duration: '40m',
-    notes: 'Change out of work clothes and take an easy stroll through the neighborhood or by the water.',
+    notes: 'Take an easy evening stroll through the neighborhood or by the water.',
     favorite: true,
   },
   {
@@ -278,7 +278,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'after_work',
     energy: 'energizing',
     duration: '1h',
-    notes: 'Sweat out a long workday in a heated flow or sculpt class.',
+    notes: 'Drop into a heated flow or sculpt class for a good sweat.',
     favorite: false,
   },
   {
@@ -332,7 +332,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'after_work',
     energy: 'energizing',
     duration: '2h',
-    notes: 'Drop into an open ceramics studio or craft class to get your hands off screens.',
+    notes: 'Drop into an open ceramics studio or craft class and make something with clay.',
     favorite: false,
   },
   {
@@ -350,7 +350,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'after_work',
     energy: 'zero',
     duration: '2h',
-    notes: 'Pick a great film, make a simple dinner, dim the lights, and silence your phone.',
+    notes: 'Pick a great film, make a simple dinner, and dim the lights.',
     favorite: true,
   },
 
@@ -444,7 +444,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'weekend',
     energy: 'gentle',
     duration: '2h',
-    notes: 'Browse thrift stores, estate sales, or vintage homeware shops with coffee in hand.',
+    notes: 'Browse thrift stores, estate sales, or vintage furniture and homeware shops.',
     favorite: false,
   },
 ];
