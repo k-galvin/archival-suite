@@ -213,7 +213,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'before_work',
     energy: 'zero',
     duration: '20m',
-    notes: 'Sit in the morning sunlight with a mug of coffee and read twenty unhurried pages of your current book before opening emails or checking notifications.',
+    notes: 'Coffee in the morning sun and twenty pages of your book before checking emails.',
     favorite: true,
   },
   {
@@ -222,7 +222,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'before_work',
     energy: 'gentle',
     duration: '30m',
-    notes: 'Leave your phone in your pocket, walk to a neighborhood bakery for a pastry and espresso, and get fresh air before opening the laptop.',
+    notes: 'Leave your phone in your pocket and walk to a neighborhood bakery for a pastry and coffee.',
     favorite: true,
   },
   {
@@ -231,7 +231,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'before_work',
     energy: 'gentle',
     duration: '20m',
-    notes: 'Whisk a slow cup of matcha or steep herbal tea, then follow a 10-minute Camilla Manor stretch for a quiet, screen-free start to the day.',
+    notes: 'Make a cup of matcha or tea and do a 10-minute Camilla Manor stretch before screens.',
     favorite: false,
   },
   {
@@ -240,7 +240,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'before_work',
     energy: 'energizing',
     duration: '1.5h',
-    notes: 'Paddle out early while the water is glassy and the lineup is quiet, then warm up with a hot shower and coffee before work.',
+    notes: 'Paddle out early while the water is glassy, then warm up with a hot shower and coffee.',
     favorite: true,
   },
   {
@@ -249,7 +249,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'before_work',
     energy: 'energizing',
     duration: '1h',
-    notes: 'Book a reformer or mat Pilates class to wake up your core and posture—you’ll carry that calm, grounded energy through the whole workday.',
+    notes: 'Take a reformer or mat Pilates class to start the day feeling grounded and energized.',
     favorite: false,
   },
   {
@@ -258,7 +258,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'before_work',
     energy: 'zero',
     duration: '20m',
-    notes: 'Put on a full album from start to finish while getting ready instead of podcasts, news, or background scrolling.',
+    notes: 'Play a full album from start to finish while getting ready instead of podcasts or news.',
     favorite: false,
   },
 
@@ -269,7 +269,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'after_work',
     energy: 'gentle',
     duration: '40m',
-    notes: 'Change out of work clothes first to mark the shift into evening, then take an unhurried stroll through the neighborhood or by the water as the light softens.',
+    notes: 'Change out of work clothes and take an easy stroll through the neighborhood or by the water.',
     favorite: true,
   },
   {
@@ -278,7 +278,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'after_work',
     energy: 'energizing',
     duration: '1h',
-    notes: 'Sweat out a long workday in a heated flow or sculpt class—the heat forces your mind off your inbox and leaves you genuinely relaxed afterward.',
+    notes: 'Sweat out a long workday in a heated flow or sculpt class.',
     favorite: false,
   },
   {
@@ -287,7 +287,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'after_work',
     energy: 'gentle',
     duration: '1.5h',
-    notes: 'Meet a friend in person for coffee, a matcha walk, or an easy patio catch-up—real face-to-face time is infinitely more restorative than texting.',
+    notes: 'Meet a friend for coffee, a matcha walk, or an easy patio catch-up.',
     favorite: true,
   },
   {
@@ -296,7 +296,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'after_work',
     energy: 'energizing',
     duration: '2.5h',
-    notes: 'Catch live music at a neighborhood venue, small club, or outdoor amphitheater—even a spontaneous weeknight show turns an ordinary evening into a memory.',
+    notes: 'Catch live music at a neighborhood venue, small club, or outdoor amphitheater.',
     favorite: false,
   },
   {
@@ -305,7 +305,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'after_work',
     energy: 'energizing',
     duration: '2h',
-    notes: 'Rally a few friends for pub trivia, split appetizers, and lean into low-stakes competition—the best cure for a midweek slump.',
+    notes: 'Get a few friends together for pub trivia, appetizers, and low-stakes competition.',
     favorite: false,
   },
   {
@@ -314,7 +314,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'after_work',
     energy: 'gentle',
     duration: '2.5h',
-    notes: 'Go solo or with a friend to a repertory screening or new release at an indie cinema—grab popcorn, silence your phone, and make a random Tuesday feel like an occasion.',
+    notes: 'See a repertory screening or new release at an indie cinema, solo or with a friend.',
     favorite: false,
   },
   {
@@ -323,7 +323,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'after_work',
     energy: 'energizing',
     duration: '1.5h',
-    notes: 'Pick a cozy neighborhood wine bar or dessert spot and linger over a glass and small plates with a friend.',
+    notes: 'Meet a friend at a cozy wine bar or dessert spot for a glass and small plates.',
     favorite: false,
   },
   {
@@ -332,7 +332,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'after_work',
     energy: 'energizing',
     duration: '2h',
-    notes: 'Drop into an open studio or craft workshop to get your hands in clay—tactile, absorbing, and completely off screens.',
+    notes: 'Drop into an open ceramics studio or craft class to get your hands off screens.',
     favorite: false,
   },
   {
@@ -341,7 +341,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'after_work',
     energy: 'gentle',
     duration: '1h',
-    notes: 'Put on a great playlist, pour a glass of wine or sparkling water, and cook a favorite cozy dinner without rushing.',
+    notes: 'Put on a good playlist, pour a drink, and cook a favorite cozy dinner.',
     favorite: false,
   },
   {
@@ -350,7 +350,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'after_work',
     energy: 'zero',
     duration: '2h',
-    notes: 'Pick a great film, make a simple dinner, dim the lights, and put your phone in another room for two uninterrupted hours.',
+    notes: 'Pick a great film, make a simple dinner, dim the lights, and silence your phone.',
     favorite: true,
   },
 
@@ -361,7 +361,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'at_home',
     energy: 'gentle',
     duration: '1h',
-    notes: 'Make a low-effort batch of cookies, banana bread, or focaccia so the whole place smells warm and cozy.',
+    notes: 'Bake a simple batch of cookies, banana bread, or focaccia.',
     favorite: false,
   },
   {
@@ -370,7 +370,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'at_home',
     energy: 'zero',
     duration: '45m',
-    notes: 'Run a hot bath or long shower, light a candle, put on fresh pajamas, and sink into a book or quiet playlist with peppermint tea.',
+    notes: 'Take a hot bath or long shower, put on fresh pajamas, and read with peppermint tea.',
     favorite: false,
   },
   {
@@ -379,7 +379,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'at_home',
     energy: 'gentle',
     duration: '45m',
-    notes: 'Put on a favorite record, water the plants, tidy one corner, and flip through an art book or magazine with zero agenda.',
+    notes: 'Put on a record, water the plants, and flip through a magazine or art book.',
     favorite: false,
   },
 
@@ -390,7 +390,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'weekend',
     energy: 'gentle',
     duration: '3h',
-    notes: 'Head over for an unhurried meal, a coastal walk, or just hanging out on the couch together—no big itinerary needed, just good company.',
+    notes: 'Head over for a relaxed meal, a coastal walk, or just hanging out together.',
     favorite: true,
   },
   {
@@ -399,7 +399,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'weekend',
     energy: 'energizing',
     duration: '6h',
-    notes: 'Drive up for a museum exhibition, a long lunch on the Eastside or Westside, vintage browsing, and an afternoon coffee stop.',
+    notes: 'Drive up for a museum show, a long lunch, vintage browsing, and good coffee.',
     favorite: false,
   },
   {
@@ -408,7 +408,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'weekend',
     energy: 'energizing',
     duration: '6h',
-    notes: 'Head down to San Diego for a coastal bluff walk, tacos or a sunny patio lunch, a swim or surf check, and a slow browse through North Park or La Jolla.',
+    notes: 'Head down for a coastal walk, tacos or patio lunch, a beach stop, and a neighborhood browse.',
     favorite: false,
   },
   {
@@ -417,7 +417,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'weekend',
     energy: 'energizing',
     duration: '1.5h',
-    notes: 'Wander the stalls for seasonal produce, fresh bread, and one small bouquet of flowers for the table, with an iced coffee in hand.',
+    notes: 'Wander the stalls for seasonal produce, fresh bread, and a bouquet of flowers.',
     favorite: true,
   },
   {
@@ -426,7 +426,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'weekend',
     energy: 'gentle',
     duration: '2.5h',
-    notes: 'Bring a towel, sunscreen, a cold drink, and a good book—read a few chapters, take a dip, and let the afternoon stretch out.',
+    notes: 'Bring a towel, cold drink, and a good book—read a few chapters and take a dip.',
     favorite: false,
   },
   {
@@ -435,7 +435,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'weekend',
     energy: 'gentle',
     duration: '2h',
-    notes: 'Take yourself on an unhurried solo date to a favorite bookshop or gallery—wander with no agenda and stop for a matcha or espresso afterward.',
+    notes: 'Take a solo afternoon to browse a favorite bookshop or gallery, then grab coffee.',
     favorite: false,
   },
   {
@@ -444,7 +444,7 @@ export const SEED_JOYS: RitualJoy[] = [
     slot: 'weekend',
     energy: 'gentle',
     duration: '2h',
-    notes: 'Browse thrift stores, estate sales, or vintage furniture and homeware shops with a coffee in hand—pure inspiration, zero pressure to buy anything.',
+    notes: 'Browse thrift stores, estate sales, or vintage homeware shops with coffee in hand.',
     favorite: false,
   },
 ];
