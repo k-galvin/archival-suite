@@ -329,66 +329,86 @@
   }
 
   // ─────────────────────────────────────────────
-  // Protocols Grid
+  // Protocols Grid (Archival Editorial Cards)
   // ─────────────────────────────────────────────
   .rit-protocol-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-    gap: 20px;
+    gap: 22px;
 
     @media (max-width: 640px) {
       grid-template-columns: 1fr;
-      gap: 14px;
+      gap: 16px;
     }
   }
 
   .rit-protocol-card {
-    background: var(--rit-bg);
+    position: relative;
+    background: #fcfcfb;
     border: 1px solid var(--rit-border);
-    padding: 20px;
+    padding: 24px 24px 20px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 14px;
+    gap: 16px;
     cursor: pointer;
-    transition: border-color 0.15s ease, background 0.15s ease;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
 
     &:hover {
-      border-color: var(--rit-ink);
-      background: var(--rit-surface);
+      border-color: rgba(0, 71, 171, 0.45);
+      background: #ffffff;
+      transform: translateY(-2px);
+
+      .rit-protocol-card__open {
+        color: var(--rit-cobalt);
+      }
     }
   }
 
-  .rit-protocol-card__top {
+  .rit-protocol-card__head {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: 8px;
+    gap: 12px;
   }
 
-  .rit-tag {
+  .rit-protocol-card__catalog {
     display: inline-flex;
     align-items: center;
-    padding: 2px 7px;
-    border: 1px solid var(--rit-border);
-    background: var(--rit-surface);
+    gap: 6px;
     font-family: var(--rit-font-mono);
-    font-size: 9px;
-    letter-spacing: 0.12em;
+    font-size: 9.5px;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: var(--rit-muted);
+    color: var(--rit-subtle);
   }
 
-  .rit-tag--cobalt {
-    border-color: rgba(0, 71, 171, 0.28);
-    background: var(--rit-cobalt-soft);
+  .rit-protocol-card__num {
     color: var(--rit-cobalt);
+    font-weight: 600;
+  }
+
+  .rit-protocol-card__sep {
+    opacity: 0.35;
+  }
+
+  .rit-protocol-card__art {
+    color: var(--rit-cobalt);
+    opacity: 0.9;
+    flex-shrink: 0;
+    line-height: 0;
+  }
+
+  .rit-protocol-card__body {
+    flex: 1;
   }
 
   .rit-protocol-card__title {
-    margin: 8px 0 6px;
-    font-size: 18px;
-    font-weight: 700;
+    margin: 0 0 8px;
+    font-family: var(--rit-font-serif);
+    font-weight: 400;
+    font-size: 28px;
+    line-height: 1.08;
     letter-spacing: -0.01em;
     color: var(--rit-ink);
   }
@@ -398,8 +418,40 @@
     font-family: var(--rit-font-serif);
     font-style: italic;
     font-size: 16px;
-    line-height: 1.35;
+    line-height: 1.38;
     color: var(--rit-muted);
+  }
+
+  .rit-protocol-card__preview {
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 12px 0 0;
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    li {
+      position: relative;
+      padding-left: 12px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: var(--rit-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+
+      &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 6px;
+        width: 4px;
+        height: 4px;
+        border-radius: 50% !important;
+        background: rgba(0, 71, 171, 0.45);
+      }
+    }
   }
 
   .rit-protocol-card__footer {
@@ -410,10 +462,26 @@
     padding-top: 12px;
     border-top: 1px solid var(--rit-border);
     font-family: var(--rit-font-mono);
-    font-size: 10px;
-    letter-spacing: 0.06em;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
     color: var(--rit-subtle);
     text-transform: uppercase;
+  }
+
+  .rit-protocol-card__open {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: color 0.15s ease;
+  }
+
+  .rit-protocol-card__progress {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--rit-cobalt);
+    transition: width 0.25s ease;
   }
 
   // ─────────────────────────────────────────────
@@ -520,55 +588,94 @@
     border-top: 1px solid var(--rit-border);
   }
 
-  // ─────────────────────────────────────────────
-  // Weekly Before / After Work Strip (Joy Tab)
-  // ─────────────────────────────────────────────
-  .rit-week-panel {
+  .rit-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
     border: 1px solid var(--rit-border);
     background: var(--rit-surface);
-    padding: 18px;
-    margin-bottom: 28px;
+    font-family: var(--rit-font-mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--rit-muted);
   }
 
-  .rit-week-panel__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 14px;
+  .rit-tag--cobalt {
+    border-color: rgba(0, 71, 171, 0.28);
+    background: var(--rit-cobalt-soft);
+    color: var(--rit-cobalt);
   }
 
-  .rit-week-grid {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(150px, 1fr));
-    gap: 10px;
-    overflow-x: auto;
-    padding-bottom: 4px;
-  }
-
-  .rit-day-col {
-    background: var(--rit-bg);
+  // ─────────────────────────────────────────────
+  // Stationery Weekly Desk Pad (Leisure Tab)
+  // ─────────────────────────────────────────────
+  .rit-deskpad {
+    background: #fcfcfb;
     border: 1px solid var(--rit-border);
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    min-width: 150px;
+    padding: 22px 24px 20px;
+    margin-bottom: 28px;
 
-    &.is-today {
-      border-color: var(--rit-cobalt);
-      box-shadow: inset 0 2px 0 var(--rit-cobalt);
+    @media (max-width: 640px) {
+      padding: 16px;
     }
   }
 
-  .rit-day-col__head {
+  .rit-deskpad__header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--rit-border);
+    margin-bottom: 0;
+  }
+
+  .rit-deskpad__title {
+    margin: 0;
+    font-family: var(--rit-font-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 28px;
+    line-height: 1.05;
+    color: var(--rit-ink);
+  }
+
+  .rit-deskpad__grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(145px, 1fr));
+    overflow-x: auto;
+  }
+
+  .rit-deskpad__col {
+    padding: 14px 12px 10px;
+    border-right: 1px solid rgba(0, 0, 0, 0.07);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: relative;
+
+    &:first-child {
+      padding-left: 2px;
+    }
+
+    &:last-child {
+      border-right: none;
+      padding-right: 2px;
+    }
+
+    &.is-today {
+      background: rgba(0, 71, 171, 0.025);
+    }
+  }
+
+  .rit-deskpad__day {
     display: flex;
     align-items: center;
     justify-content: space-between;
     font-family: var(--rit-font-mono);
     font-size: 10px;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.18em;
     color: var(--rit-muted);
 
     .is-today & {
@@ -577,40 +684,103 @@
     }
   }
 
-  .rit-day-slot {
+  .rit-deskpad__today-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50% !important;
+    background: var(--rit-cobalt);
+  }
+
+  .rit-deskpad__slot {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
   }
 
-  .rit-day-slot__label {
-    font-family: var(--rit-font-mono);
-    font-size: 9px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+  .rit-deskpad__slot-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    label {
+      font-family: var(--rit-font-mono);
+      font-size: 8.5px;
+      letter-spacing: 0.16em;
+      color: var(--rit-subtle);
+      text-transform: uppercase;
+    }
+  }
+
+  .rit-deskpad__pick-btn {
+    background: transparent;
+    border: none;
+    padding: 2px;
     color: var(--rit-subtle);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+
+    &:hover {
+      color: var(--rit-cobalt);
+    }
   }
 
-  .rit-day-slot__input {
+  .rit-deskpad__input {
     width: 100%;
-    min-height: 44px;
-    resize: vertical;
-    border: 1px solid var(--rit-border);
-    background: var(--rit-surface);
-    padding: 6px 7px;
+    border: none;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.09);
+    background: transparent;
+    padding: 4px 0 6px;
+    resize: none;
     font-family: var(--rit-font-sans);
-    font-size: 12px;
-    line-height: 1.35;
+    font-size: 12.5px;
+    line-height: 1.4;
     color: var(--rit-ink);
 
     &:focus {
       outline: none;
-      border-color: var(--rit-cobalt);
-      background: var(--rit-bg);
+      border-bottom-color: var(--rit-cobalt);
     }
 
     &::placeholder {
-      color: rgba(0, 0, 0, 0.28);
+      color: rgba(0, 0, 0, 0.24);
+      font-style: italic;
+    }
+  }
+
+  .rit-deskpad__popover {
+    position: absolute;
+    left: 0;
+    top: 22px;
+    z-index: 30;
+    width: 210px;
+    max-height: 200px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid var(--rit-border-strong);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .rit-deskpad__popover-item {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    padding: 8px 10px;
+    text-align: left;
+    font-size: 12px;
+    color: var(--rit-ink);
+    cursor: pointer;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &:hover {
+      background: var(--rit-cobalt-soft);
+      color: var(--rit-cobalt);
     }
   }
 
@@ -640,33 +810,62 @@
     color: var(--rit-muted);
   }
 
-  // Joy Menu Grid
+  // Leisure Cards (Editorial)
   .rit-joy-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 18px;
   }
 
   .rit-joy-card {
     border: 1px solid var(--rit-border);
-    background: var(--rit-bg);
-    padding: 16px;
+    background: #fcfcfb;
+    padding: 20px 20px 16px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 10px;
-    transition: border-color 0.15s ease;
+    gap: 12px;
+    transition: border-color 0.2s ease, background 0.2s ease;
 
     &:hover {
-      border-color: var(--rit-ink);
+      border-color: rgba(0, 71, 171, 0.45);
+      background: #ffffff;
     }
   }
 
+  .rit-joy-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .rit-joy-card__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--rit-font-mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--rit-subtle);
+  }
+
+  .rit-joy-card__dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50% !important;
+    background: var(--rit-cobalt);
+    flex-shrink: 0;
+  }
+
   .rit-joy-card__title {
-    margin: 4px 0 0;
-    font-size: 15px;
-    font-weight: 700;
-    line-height: 1.3;
+    margin: 8px 0 4px;
+    font-family: var(--rit-font-serif);
+    font-weight: 400;
+    font-size: 22px;
+    line-height: 1.15;
+    color: var(--rit-ink);
   }
 
   .rit-joy-card__notes {
@@ -746,10 +945,24 @@
     border-bottom: 1px solid var(--rit-border);
   }
 
+  .rit-modal__head-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .rit-modal__art {
+    color: var(--rit-cobalt);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
   .rit-modal__title {
-    margin: 4px 0 0;
-    font-size: 22px;
-    font-weight: 700;
+    margin: 2px 0 0;
+    font-family: var(--rit-font-serif);
+    font-weight: 400;
+    font-size: 28px;
+    line-height: 1.1;
   }
 
   .rit-checklist {

@@ -163,6 +163,19 @@ export const SuiteHomeView: React.FC<SuiteHomeViewProps> = ({
           <img src="/home/grocery.png" alt="Handwritten grocery list" draggable={false} />
         </button>
 
+        <button
+          type="button"
+          className="spill-item item-tea"
+          onClick={() => onSelectApp('rituals')}
+          onMouseEnter={() => setHoveredSection('Rituals')}
+          onMouseLeave={() => setHoveredSection(null)}
+          onFocus={() => setHoveredSection('Rituals')}
+          onBlur={() => setHoveredSection(null)}
+          aria-label="Open Rituals"
+        >
+          <img src="/home/tea.png" alt="Pacific Coast Mint tea packet" draggable={false} />
+        </button>
+
         <img
           className="celia-bag-front"
           src="/home/bag_front.png"

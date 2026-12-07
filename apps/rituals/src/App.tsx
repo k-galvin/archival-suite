@@ -42,6 +42,7 @@ import {
   upsertWeekDayCloud,
   writeLocal,
 } from './db';
+import { ProtocolIllustration } from './ProtocolIllustration';
 import './rituals.scss';
 
 type ActiveTab = 'protocols' | 'movement' | 'joy';
@@ -123,6 +124,11 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
     readLocal('checked', {})
   );
 
+  // Quick-pick popover for Weekly Desk Pad
+  const [slotPicker, setSlotPicker] = useState<{
+    dayKey: DayKey;
+    field: 'beforeWork' | 'afterWork';
+  } | null>(null);
   // Filters
   const [energyFilter, setEnergyFilter] = useState<'all' | MovementEnergy>('all');
   const [joySlotFilter, setJoySlotFilter] = useState<'all' | JoySlot>('all');
@@ -403,21 +409,16 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
         {/* ── TAB 1: PROTOCOLS ───────────────────────────── */}
         {activeTab === 'protocols' && (
           <section>
-            <div className="rit-section-intro">
-              <div>
-                <span className="rit-overline">VOL. 08 // STATE-BASED PLAYBOOKS</span>
-                <h1 className="rit-heading">Protocols for when you don’t want to think.</h1>
-                <p className="rit-subcopy">
-                  Open a card to check off steps for today, then reset whenever you need it next.
-                </p>
-              </div>
-            </div>
-
             <div className="rit-protocol-grid">
-              {protocols.map((proto) => {
+              {protocols.map((proto, index) => {
                 const doneCount = proto.steps.filter(
                   (s) => checkedSteps[`${proto.id}:${s.id}`]
                 ).length;
+                const pct =
+                  proto.steps.length > 0
+                    ? Math.round((doneCount / proto.steps.length) * 100)
+                    : 0;
+                const num = String(index + 1).padStart(2, '0');
                 return (
                   <article
                     key={proto.id}
@@ -432,25 +433,49 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                       }
                     }}
                   >
-                    <div>
-                      <div className="rit-protocol-card__top">
-                        <span className="rit-tag rit-tag--cobalt">{proto.category}</span>
-                        {proto.linkToJoy && <span className="rit-tag">Links to Leisure</span>}
+                    <div className="rit-protocol-card__head">
+                      <div className="rit-protocol-card__catalog">
+                        <span className="rit-protocol-card__num">NO. {num}</span>
+                        <span className="rit-protocol-card__sep">/</span>
+                        <span>{proto.category}</span>
                       </div>
+                      <div className="rit-protocol-card__art">
+                        <ProtocolIllustration id={proto.id} title={proto.title} size={44} />
+                      </div>
+                    </div>
+
+                    <div className="rit-protocol-card__body">
                       <h2 className="rit-protocol-card__title">{proto.title}</h2>
                       {proto.mantra && (
                         <p className="rit-protocol-card__mantra">“{proto.mantra}”</p>
+                      )}
+                      {proto.steps.length > 0 && (
+                        <ul className="rit-protocol-card__preview">
+                          {proto.steps.slice(0, 2).map((s) => (
+                            <li key={s.id}>{s.text}</li>
+                          ))}
+                        </ul>
                       )}
                     </div>
 
                     <div className="rit-protocol-card__footer">
                       <span>
-                        {doneCount}/{proto.steps.length} steps
+                        {doneCount > 0
+                          ? `${doneCount} of ${proto.steps.length} done`
+                          : `${proto.steps.length} steps`}
                       </span>
-                      <span>
-                        Open <ArrowRight size={11} style={{ verticalAlign: 'middle' }} />
+                      <span className="rit-protocol-card__open">
+                        Open <ArrowRight size={11} />
                       </span>
                     </div>
+
+                    {pct > 0 && (
+                      <div
+                        className="rit-protocol-card__progress"
+                        style={{ width: `${pct}%` }}
+                        aria-hidden="true"
+                      />
+                    )}
                   </article>
                 );
               })}
@@ -584,28 +609,26 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
           </section>
         )}
 
-        {/* ── TAB 3: JOY MENU + WEEKLY STRIP ─────────────── */}
+        {/* ── TAB 3: LEISURE + STATIONERY WEEKLY DESK PAD ─ */}
         {activeTab === 'joy' && (
           <section>
-            {/* Mon–Sun Before/After Work Strip */}
-            <div className="rit-week-panel">
-              <div className="rit-week-panel__header">
-                <div>
+            {/* Mon–Sun Stationery Desk Pad */}
+            <div className="rit-deskpad">
+              <div className="rit-deskpad__header">
+                <div className="rit-deskpad__title-wrap">
                   <span className="rit-overline">WEEKLY RHYTHM // BEFORE & AFTER WORK</span>
-                  <h2 className="rit-heading" style={{ fontSize: 24 }}>
-                    Things to look forward to this week
-                  </h2>
+                  <h2 className="rit-deskpad__title">This Week</h2>
                 </div>
                 <button
                   type="button"
                   className="rit-btn rit-btn--ghost rit-btn--sm"
                   onClick={handleClearWeek}
                 >
-                  <RotateCcw size={12} /> Clear Week
+                  <RotateCcw size={11} /> Clear Week
                 </button>
               </div>
 
-              <div className="rit-week-grid">
+              <div className="rit-deskpad__grid">
                 {DAYS_OF_WEEK.map((d) => {
                   const plan = weekPlan.find((w) => w.dayKey === d.key) || {
                     dayKey: d.key,
@@ -613,50 +636,114 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                     afterWork: '',
                   };
                   const isToday = d.key === todayKey;
+                  const isPickingBefore =
+                    slotPicker?.dayKey === d.key && slotPicker?.field === 'beforeWork';
+                  const isPickingAfter =
+                    slotPicker?.dayKey === d.key && slotPicker?.field === 'afterWork';
                   return (
                     <div
                       key={d.key}
-                      className={`rit-day-col ${isToday ? 'is-today' : ''}`}
+                      className={`rit-deskpad__col ${isToday ? 'is-today' : ''}`}
                     >
-                      <div className="rit-day-col__head">
+                      <div className="rit-deskpad__day">
                         <span>{d.short}</span>
-                        {isToday && <span>TODAY</span>}
+                        {isToday && <span className="rit-deskpad__today-dot" title="Today" />}
                       </div>
 
-                      <div className="rit-day-slot">
-                        <label
-                          className="rit-day-slot__label"
-                          htmlFor={`before-${d.key}`}
-                        >
-                          Before Work
-                        </label>
+                      <div className="rit-deskpad__slot">
+                        <div className="rit-deskpad__slot-head">
+                          <label htmlFor={`before-${d.key}`}>AM</label>
+                          <button
+                            type="button"
+                            className="rit-deskpad__pick-btn"
+                            title="Pick from Leisure"
+                            onClick={() =>
+                              setSlotPicker(
+                                isPickingBefore ? null : { dayKey: d.key, field: 'beforeWork' }
+                              )
+                            }
+                          >
+                            <Plus size={11} />
+                          </button>
+                        </div>
                         <textarea
                           id={`before-${d.key}`}
-                          className="rit-day-slot__input"
-                          placeholder="Coffee walk, 15m stretch…"
+                          className="rit-deskpad__input"
+                          rows={2}
+                          placeholder="Before work…"
                           value={plan.beforeWork}
                           onChange={(e) =>
                             handleWeekChange(d.key, 'beforeWork', e.target.value)
                           }
                         />
+                        {isPickingBefore && (
+                          <div className="rit-deskpad__popover">
+                            {joys.map((j) => (
+                              <button
+                                key={j.id}
+                                type="button"
+                                className="rit-deskpad__popover-item"
+                                onClick={() => {
+                                  const next = plan.beforeWork.trim()
+                                    ? `${plan.beforeWork.trim()} · ${j.title}`
+                                    : j.title;
+                                  handleWeekChange(d.key, 'beforeWork', next);
+                                  setSlotPicker(null);
+                                }}
+                              >
+                                {j.title}
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
 
-                      <div className="rit-day-slot">
-                        <label
-                          className="rit-day-slot__label"
-                          htmlFor={`after-${d.key}`}
-                        >
-                          After Work
-                        </label>
+                      <div className="rit-deskpad__slot">
+                        <div className="rit-deskpad__slot-head">
+                          <label htmlFor={`after-${d.key}`}>PM</label>
+                          <button
+                            type="button"
+                            className="rit-deskpad__pick-btn"
+                            title="Pick from Leisure"
+                            onClick={() =>
+                              setSlotPicker(
+                                isPickingAfter ? null : { dayKey: d.key, field: 'afterWork' }
+                              )
+                            }
+                          >
+                            <Plus size={11} />
+                          </button>
+                        </div>
                         <textarea
                           id={`after-${d.key}`}
-                          className="rit-day-slot__input"
-                          placeholder="Film night, dinner, walk…"
+                          className="rit-deskpad__input"
+                          rows={2}
+                          placeholder="After work…"
                           value={plan.afterWork}
                           onChange={(e) =>
                             handleWeekChange(d.key, 'afterWork', e.target.value)
                           }
                         />
+                        {isPickingAfter && (
+                          <div className="rit-deskpad__popover">
+                            {joys.map((j) => (
+                              <button
+                                key={j.id}
+                                type="button"
+                                className="rit-deskpad__popover-item"
+                                onClick={() => {
+                                  const next = plan.afterWork.trim()
+                                    ? `${plan.afterWork.trim()} · ${j.title}`
+                                    : j.title;
+                                  handleWeekChange(d.key, 'afterWork', next);
+                                  setSlotPicker(null);
+                                }}
+                              >
+                                {j.title}
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
                   );
@@ -730,14 +817,14 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
               {filteredJoys.map((joy) => (
                 <article key={joy.id} className="rit-joy-card">
                   <div>
-                    <div className="rit-movement-card__meta">
-                      <div className="rit-pill-group">
-                        <span className="rit-tag rit-tag--cobalt">
-                          {JOY_SLOT_LABELS[joy.slot]}
-                        </span>
-                        <span className="rit-tag">{JOY_ENERGY_LABELS[joy.energy]}</span>
-                        {joy.duration && <span className="rit-tag">{joy.duration}</span>}
-                      </div>
+                    <div className="rit-joy-card__top">
+                      <span className="rit-joy-card__meta">
+                        <span className="rit-joy-card__dot" aria-hidden="true" />
+                        {JOY_SLOT_LABELS[joy.slot]}
+                        {' · '}
+                        {JOY_ENERGY_LABELS[joy.energy]}
+                        {joy.duration ? ` · ${joy.duration}` : ''}
+                      </span>
                       <button
                         type="button"
                         className={`rit-icon-btn ${joy.favorite ? 'is-fav' : ''}`}
@@ -798,14 +885,23 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
         >
           <div className="rit-modal" onClick={(e) => e.stopPropagation()}>
             <div className="rit-modal__head">
-              <div>
-                <span className="rit-overline">{viewingProtocol.category}</span>
-                <h2 className="rit-modal__title">{viewingProtocol.title}</h2>
-                {viewingProtocol.mantra && (
-                  <p className="rit-protocol-card__mantra" style={{ marginTop: 6 }}>
-                    “{viewingProtocol.mantra}”
-                  </p>
-                )}
+              <div className="rit-modal__head-left">
+                <div className="rit-modal__art">
+                  <ProtocolIllustration
+                    id={viewingProtocol.id}
+                    title={viewingProtocol.title}
+                    size={42}
+                  />
+                </div>
+                <div>
+                  <span className="rit-overline">{viewingProtocol.category}</span>
+                  <h2 className="rit-modal__title">{viewingProtocol.title}</h2>
+                  {viewingProtocol.mantra && (
+                    <p className="rit-protocol-card__mantra" style={{ marginTop: 6 }}>
+                      “{viewingProtocol.mantra}”
+                    </p>
+                  )}
+                </div>
               </div>
               <button
                 type="button"
