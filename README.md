@@ -3,13 +3,16 @@
 Unified master application and canonical Supabase infrastructure for the Archival personal ecosystem:
 
 - **VOL. 01 — Wardrobe** (`k-galvin/closet-app`): Garment vault, outfit studio, and packing capsules
-- **VOL. 02 — Field Guide** (`k-galvin/field-guide`): Personal city index, Leaflet map, and shareable `?guide=` links
-- **VOL. 03 — Travel** (`k-galvin/travel-app`): Trip itineraries, logistics, packing lists, and neighborhood maps
-- **VOL. 04 — Recipes** (`k-galvin/mise` / `recipe-app`): Personal recipe archive, cook mode, and culinary notes
+- **VOL. 02 — Beauty** (`k-galvin/beauty-app`): Personal beauty shelf, routines, and shade/product archive
+- **VOL. 03 — Field Guide** (`k-galvin/field-guide`): Personal city index, Leaflet map, and shareable `?guide=` links
+- **VOL. 04 — Travel** (`k-galvin/travel-app`): Trip itineraries, logistics, packing lists, and neighborhood maps
+- **VOL. 05 — Books** (`k-galvin/books-app`): Curated personal library of standout books you genuinely loved (not an exhaustive reading log)
+- **VOL. 06 — Cinema** (`k-galvin/cinema-app`): Curated personal archive of standout films & series you genuinely loved (not an exhaustive watch log; prefers Criterion Collection covers when available with full `4:5` framing)
+- **VOL. 07 — Recipes** (`k-galvin/recipe-app`): Personal recipe archive, cook mode, and culinary notes
 
 ## Architecture
 
-Each app (`travel-app`, `closet-app`, `field-guide`, `recipe-app`) is a standalone **React 19 + Vite 6 + TypeScript + Sass** repository that can be developed and deployed independently **or** mounted natively inside `archival-suite` with a single Supabase Auth session and unified PWA shell.
+Each app (`closet-app`, `beauty-app`, `field-guide`, `travel-app`, `books-app`, `cinema-app`, `recipe-app`) is a standalone **React 19 + Vite 6 + TypeScript + Sass** repository that can be developed and deployed independently **or** mounted natively inside `archival-suite` with a single Supabase Auth session and unified PWA shell.
 
 - `packages/ui` (`@archival/ui`): Canonical Archival CSS tokens, typography, `<SuiteSpine />`, and `<SuiteSwitcher />`.
 - `packages/supabase` (`@archival/supabase`): Singleton Supabase client (`oaqzbymmhusbhvscfcrp`) and client-side image compression + Storage upload helper.
