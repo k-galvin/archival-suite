@@ -15,6 +15,8 @@ import {
   JOY_ENERGY_LABELS,
   JOY_SLOT_LABELS,
   MOVEMENT_ENERGY_LABELS,
+  formatJoySlotLabel,
+  parseJoySlots,
   type DayKey,
   type JoyEnergy,
   type JoySlot,
@@ -335,8 +337,11 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
 
   const slotJoyIntoDay = (joy: RitualJoy, dayKey: DayKey) => {
     const isWeekend = dayKey === 'sat' || dayKey === 'sun';
+    const slots = parseJoySlots(joy.slot);
     const field: 'beforeWork' | 'afterWork' =
-      !isWeekend && joy.slot === 'before_work' ? 'beforeWork' : 'afterWork';
+      !isWeekend && slots.includes('before_work') && !slots.includes('after_work')
+        ? 'beforeWork'
+        : 'afterWork';
     const current = weekPlan.find((d) => d.dayKey === dayKey);
     const existing = current ? current[field].trim() : '';
     const nextVal = existing ? `${existing} · ${joy.title}` : joy.title;
@@ -349,12 +354,14 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
   }, [movements, energyFilter]);
 
   const filteredJoys = useMemo(() => {
-    return joys.filter(
-      (j) =>
-        joySlotFilter === 'all' ||
-        j.slot === joySlotFilter ||
-        (j.slot === 'anytime' && joySlotFilter !== 'at_home')
-    );
+    return joys.filter((j) => {
+      if (joySlotFilter === 'all') return true;
+      const slots = parseJoySlots(j.slot);
+      return (
+        slots.includes(joySlotFilter) ||
+        (slots.includes('anytime') && joySlotFilter !== 'at_home')
+      );
+    });
   }, [joys, joySlotFilter]);
 
   const handlePickForMe = () => {
@@ -777,12 +784,14 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                         : slotPicker.field === 'beforeWork'
                           ? ['before_work', 'anytime']
                           : ['after_work', 'anytime', 'at_home'];
+                      const slotRank = (j: RitualJoy) => {
+                        const slots = parseJoySlots(j.slot);
+                        const idx = allowedSlots.findIndex((s) => slots.includes(s));
+                        return idx === -1 ? 99 : idx;
+                      };
                       const pickerJoys = joys
-                        .filter((j) => allowedSlots.includes(j.slot))
-                        .sort(
-                          (a, b) =>
-                            allowedSlots.indexOf(a.slot) - allowedSlots.indexOf(b.slot)
-                        );
+                        .filter((j) => slotRank(j) < 99)
+                        .sort((a, b) => slotRank(a) - slotRank(b));
                       const plan = weekPlan.find((w) => w.dayKey === slotPicker.dayKey) || {
                         dayKey: slotPicker.dayKey,
                         beforeWork: '',
@@ -880,7 +889,7 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                     <div className="rit-joy-card__top">
                       <span className="rit-joy-card__meta">
                         <span className="rit-joy-card__dot" aria-hidden="true" />
-                        {JOY_SLOT_LABELS[joy.slot]}
+                        {formatJoySlotLabel(joy.slot)}
                         {' · '}
                         {JOY_ENERGY_LABELS[joy.energy]}
                         {joy.duration ? ` · ${joy.duration}` : ''}
@@ -1354,10 +1363,24 @@ const JoyFormModal: React.FC<{
   onSave: (j: RitualJoy) => void;
 }> = ({ initial, onClose, onSave }) => {
   const [title, setTitle] = useState(initial?.title || '');
-  const [slot, setSlot] = useState<JoySlot>(initial?.slot || 'after_work');
+  const [slots, setSlots] = useState<JoySlot[]>(() =>
+    initial?.slot ? parseJoySlots(initial.slot) : ['after_work']
+  );
   const [energy, setEnergy] = useState<JoyEnergy>(initial?.energy || 'gentle');
   const [duration, setDuration] = useState(initial?.duration || '');
   const [notes, setNotes] = useState(initial?.notes || '');
+
+  const toggleSlot = (s: JoySlot) => {
+    setSlots((prev) => {
+      if (s === 'anytime') return ['anytime'];
+      const withoutAnytime = prev.filter((x) => x !== 'anytime');
+      if (withoutAnytime.includes(s)) {
+        const next = withoutAnytime.filter((x) => x !== s);
+        return next.length > 0 ? next : [s];
+      }
+      return [...withoutAnytime, s];
+    });
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1365,7 +1388,7 @@ const JoyFormModal: React.FC<{
     onSave({
       id: initial?.id || `joy-${Date.now()}`,
       title: title.trim(),
-      slot,
+      slot: slots.join(','),
       energy,
       duration: duration.trim(),
       notes: notes.trim(),
@@ -1392,17 +1415,24 @@ const JoyFormModal: React.FC<{
               required
             />
           </div>
-          <div className="rit-field-row">
-            <div className="rit-field">
-              <label>Best Time</label>
-              <select value={slot} onChange={(e) => setSlot(e.target.value as JoySlot)}>
-                <option value="anytime">Anytime</option>
-                <option value="before_work">Before Work</option>
-                <option value="after_work">After Work</option>
-                <option value="at_home">At Home</option>
-                <option value="weekend">Weekend</option>
-              </select>
+          <div className="rit-field">
+            <label>Best Time (select one or more)</label>
+            <div className="rit-pill-group">
+              {(['anytime', 'before_work', 'after_work', 'at_home', 'weekend'] as const).map(
+                (s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    className={`rit-pill ${slots.includes(s) ? 'is-active' : ''}`}
+                    onClick={() => toggleSlot(s)}
+                  >
+                    {JOY_SLOT_LABELS[s]}
+                  </button>
+                )
+              )}
             </div>
+          </div>
+          <div className="rit-field-row">
             <div className="rit-field">
               <label>Energy Needed</label>
               <select
@@ -1414,14 +1444,14 @@ const JoyFormModal: React.FC<{
                 <option value="energizing">Energizing</option>
               </select>
             </div>
-          </div>
-          <div className="rit-field">
-            <label>Duration (optional)</label>
-            <input
-              value={duration}
-              onChange={(e) => setDuration(e.target.value)}
-              placeholder="30m, 1h…"
-            />
+            <div className="rit-field">
+              <label>Duration (optional)</label>
+              <input
+                value={duration}
+                onChange={(e) => setDuration(e.target.value)}
+                placeholder="30m, 1h…"
+              />
+            </div>
           </div>
           <div className="rit-field">
             <label>Notes</label>

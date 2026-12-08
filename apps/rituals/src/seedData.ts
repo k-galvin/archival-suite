@@ -246,7 +246,7 @@ export const SEED_JOYS: RitualJoy[] = [
   {
     id: 'joy-ocean-swim',
     title: 'Ocean Swim',
-    slot: 'before_work',
+    slot: 'before_work,weekend',
     energy: 'energizing',
     duration: '45m',
     notes: 'Jump in for a quick saltwater swim or wade and dry off in the sun.',
@@ -264,7 +264,7 @@ export const SEED_JOYS: RitualJoy[] = [
   {
     id: 'joy-running',
     title: 'Running',
-    slot: 'anytime',
+    slot: 'after_work,weekend',
     energy: 'energizing',
     duration: '40m',
     notes: 'Lace up for a neighborhood or coastal run at an easy pace.',
@@ -273,7 +273,7 @@ export const SEED_JOYS: RitualJoy[] = [
   {
     id: 'joy-journaling',
     title: 'Journaling',
-    slot: 'anytime',
+    slot: 'after_work,weekend',
     energy: 'zero',
     duration: '20m',
     notes: 'Sit down with a notebook and pen to clear your head or jot down a few pages.',
@@ -302,7 +302,7 @@ export const SEED_JOYS: RitualJoy[] = [
   {
     id: 'joy-balboa-walk',
     title: 'Balboa Walk',
-    slot: 'anytime',
+    slot: 'after_work,weekend',
     energy: 'gentle',
     duration: '1h',
     notes: 'Ride the ferry over to Balboa Island or stroll Lido Isle and grab a coffee or treat.',
@@ -311,7 +311,7 @@ export const SEED_JOYS: RitualJoy[] = [
   {
     id: 'joy-library-visit',
     title: 'Library Visit',
-    slot: 'after_work',
+    slot: 'after_work,weekend',
     energy: 'zero',
     duration: '1h',
     notes: 'Browse the shelves at Newport Beach Public Library and pick up a few books or magazines.',
@@ -320,7 +320,7 @@ export const SEED_JOYS: RitualJoy[] = [
   {
     id: 'joy-hot-yoga',
     title: 'Hot Yoga',
-    slot: 'after_work',
+    slot: 'after_work,weekend',
     energy: 'energizing',
     duration: '1h',
     notes: 'Drop into a heated flow or sculpt class for a good sweat.',
@@ -329,7 +329,7 @@ export const SEED_JOYS: RitualJoy[] = [
   {
     id: 'joy-sauna',
     title: 'Sauna',
-    slot: 'after_work',
+    slot: 'after_work,weekend',
     energy: 'gentle',
     duration: '1h',
     notes: 'Book a sauna and cold plunge session or unwind in the steam room.',
@@ -338,7 +338,7 @@ export const SEED_JOYS: RitualJoy[] = [
   {
     id: 'joy-inperson-friend',
     title: 'Coffee with Friends',
-    slot: 'after_work',
+    slot: 'weekend',
     energy: 'gentle',
     duration: '1.5h',
     notes: 'Meet a friend for coffee, a matcha walk, or an easy patio catch-up.',
@@ -347,7 +347,7 @@ export const SEED_JOYS: RitualJoy[] = [
   {
     id: 'joy-1796683431884',
     title: 'Local Concert',
-    slot: 'after_work',
+    slot: 'after_work,weekend',
     energy: 'energizing',
     duration: '2.5h',
     notes: 'Catch live music at a neighborhood venue, small club, or outdoor amphitheater.',
@@ -374,7 +374,7 @@ export const SEED_JOYS: RitualJoy[] = [
   {
     id: 'joy-wine-bar',
     title: 'Wine Bar Catch-Up',
-    slot: 'after_work',
+    slot: 'after_work,weekend',
     energy: 'energizing',
     duration: '1.5h',
     notes: 'Meet a friend at a cozy wine bar or dessert spot for a glass and small plates.',
@@ -430,7 +430,7 @@ export const SEED_JOYS: RitualJoy[] = [
   {
     id: 'joy-baking',
     title: 'Simple Baking',
-    slot: 'at_home',
+    slot: 'after_work,weekend',
     energy: 'gentle',
     duration: '1h',
     notes: 'Bake a simple batch of cookies, banana bread, or focaccia.',
@@ -459,7 +459,7 @@ export const SEED_JOYS: RitualJoy[] = [
   {
     id: 'joy-family-time',
     title: 'Time with Family',
-    slot: 'weekend',
+    slot: 'after_work,weekend',
     energy: 'gentle',
     duration: '3h',
     notes: 'Head over for a relaxed meal, a coastal walk, or just hanging out together.',

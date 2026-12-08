@@ -41,7 +41,8 @@ export type JoyEnergy = 'zero' | 'gentle' | 'energizing';
 export interface RitualJoy {
   id: string;
   title: string;
-  slot: JoySlot;
+  /** Single JoySlot or comma-separated JoySlots, e.g. 'after_work,weekend' */
+  slot: string;
   energy: JoyEnergy;
   duration: string;
   notes: string;
@@ -76,6 +77,22 @@ export const JOY_SLOT_LABELS: Record<JoySlot, string> = {
   at_home: 'At Home',
   weekend: 'Weekend',
 };
+
+const VALID_JOY_SLOTS = new Set<string>(Object.keys(JOY_SLOT_LABELS));
+
+export function parseJoySlots(slot: string): JoySlot[] {
+  const parts = String(slot || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s): s is JoySlot => VALID_JOY_SLOTS.has(s));
+  return parts.length > 0 ? parts : ['after_work'];
+}
+
+export function formatJoySlotLabel(slot: string): string {
+  return parseJoySlots(slot)
+    .map((s) => JOY_SLOT_LABELS[s])
+    .join(' / ');
+}
 
 export const MOVEMENT_ENERGY_LABELS: Record<MovementEnergy, string> = {
   gentle: 'Gentle',
