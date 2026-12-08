@@ -8,8 +8,9 @@ Unified master application and canonical Supabase infrastructure for the Archiva
 - **VOL. 04 — Travel** (`k-galvin/travel-app`): Trip itineraries, logistics, packing lists, and neighborhood maps
 - **VOL. 05 — Books** (`k-galvin/books-app`): Curated personal library of standout books you genuinely loved (not an exhaustive reading log)
 - **VOL. 06 — Cinema** (`k-galvin/cinema-app`): Curated personal archive of standout films & series you genuinely loved (not an exhaustive watch log; prefers Criterion Collection covers when available with full `4:5` framing)
-- **VOL. 07 — Recipes** (`k-galvin/recipe-app`): Personal recipe archive, cook mode, and culinary notes
-- **VOL. 08 — Rituals** (`apps/rituals`): State-based care protocols, Camilla Manor stretch & mobility library, Leisure ideas, and Mon–Sun Before/After Work strip
+- **VOL. 07 — Records** (`apps/records`): Curated favorite albums, On Rotation & To Listen shelves, vinyl wishlist, and Spotify handoff
+- **VOL. 08 — Recipes** (`k-galvin/recipe-app`): Personal recipe archive, cook mode, and culinary notes
+- **VOL. 09 — Rituals** (`apps/rituals`): State-based care protocols, Camilla Manor stretch & mobility library, Leisure ideas, and Mon–Sun weekly desk pad
 
 ## Architecture
 

@@ -74,8 +74,16 @@ export const ARCHIVAL_VOLUMES: SuiteVolume[] = [
     path: '/cinema',
   },
   {
-    id: 'recipes',
+    id: 'records',
     volume: 'VOL. 07',
+    name: 'Records',
+    subtitle: 'Favorite Albums & Rotation',
+    description: 'Curated favorite albums, on-rotation shelf, vinyl wishlist, and direct Spotify links.',
+    path: '/records',
+  },
+  {
+    id: 'recipes',
+    volume: 'VOL. 08',
     name: 'Recipes',
     subtitle: 'Culinary & Kitchen Index',
     description: 'Personal recipe archive, cook mode, ingredient scaling, and culinary notes.',
@@ -83,19 +91,11 @@ export const ARCHIVAL_VOLUMES: SuiteVolume[] = [
   },
   {
     id: 'rituals',
-    volume: 'VOL. 08',
+    volume: 'VOL. 09',
     name: 'Rituals',
     subtitle: 'Protocols, Movement & Leisure',
     description: 'State-based care playbooks, Camilla Manor stretch & mobility library, and weekly leisure rhythm.',
     path: '/rituals',
-  },
-  {
-    id: 'records',
-    volume: 'VOL. 09',
-    name: 'Records',
-    subtitle: 'Favorite Albums & Rotation',
-    description: 'Curated favorite albums, on-rotation shelf, vinyl wishlist, and direct Spotify links.',
-    path: '/records',
   },
 ];
 

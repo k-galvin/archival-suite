@@ -527,7 +527,7 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
           <section>
             <div className="rit-section-intro">
               <div>
-                <span className="rit-overline">VOL. 08 // STRETCH & MOBILITY LIBRARY</span>
+                <span className="rit-overline">VOL. 09 // STRETCH & MOBILITY LIBRARY</span>
                 <h1 className="rit-heading">Calm routines you actually want to do.</h1>
                 <p className="rit-subcopy">
                   Featuring Camilla Manor’s no-talking stretch & mobility flows, plus any routines you add.

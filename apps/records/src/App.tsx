@@ -146,7 +146,7 @@ export const RecordsApp: React.FC<RecordsAppProps> = ({ embedded = false }) => {
       <header className="rec-nav">
         <div className="rec-nav__inner">
           <div className="rec-nav__brand">
-            <span className="rec-nav__vol">VOL. 09</span>
+            <span className="rec-nav__vol">VOL. 07</span>
             <span className="rec-nav__sep">/</span>
             <span className="rec-nav__title">Records</span>
           </div>

@@ -11,9 +11,9 @@ const MOBILE_VOLUMES: { id: SuiteAppId; vol: string; label: string }[] = [
   { id: 'travel', vol: '04', label: 'Travel' },
   { id: 'books', vol: '05', label: 'Books' },
   { id: 'cinema', vol: '06', label: 'Cinema' },
-  { id: 'recipes', vol: '07', label: 'Recipes' },
-  { id: 'rituals', vol: '08', label: 'Rituals' },
-  { id: 'records', vol: '09', label: 'Records' },
+  { id: 'records', vol: '07', label: 'Records' },
+  { id: 'recipes', vol: '08', label: 'Recipes' },
+  { id: 'rituals', vol: '09', label: 'Rituals' },
 ];
 
 interface SuiteHomeViewProps {
