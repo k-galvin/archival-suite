@@ -20,7 +20,7 @@ export interface RecordEntry {
 
 export const RECORD_STATUS_LABELS: Record<RecordStatus, string> = {
   rotation: 'On Rotation',
-  archive: 'Archive',
+  archive: 'Listened',
   to_listen: 'To Listen',
 };
 

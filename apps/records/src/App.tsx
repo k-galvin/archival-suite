@@ -30,16 +30,18 @@ export interface RecordsAppProps {
   embedded?: boolean;
 }
 
-const STATUS_FILTERS: { key: 'all' | RecordStatus; label: string }[] = [
+type StatusFilter = 'all' | 'listened' | 'rotation' | 'to_listen';
+
+const STATUS_FILTERS: { key: StatusFilter; label: string }[] = [
   { key: 'all', label: 'All' },
+  { key: 'listened', label: 'Listened' },
   { key: 'rotation', label: 'On Rotation' },
-  { key: 'archive', label: 'Archive' },
   { key: 'to_listen', label: 'To Listen' },
 ];
 
 export const RecordsApp: React.FC<RecordsAppProps> = ({ embedded = false }) => {
   const [records, setRecords] = useState<RecordEntry[]>(() => readRecordsLocal());
-  const [statusFilter, setStatusFilter] = useState<'all' | RecordStatus>('all');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [moodFilter, setMoodFilter] = useState<string>('all');
   const [vinylFilter, setVinylFilter] = useState<'all' | 'owned' | 'wishlist'>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -76,7 +78,9 @@ export const RecordsApp: React.FC<RecordsAppProps> = ({ embedded = false }) => {
   const filteredRecords = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const list = records.filter((r) => {
-      if (statusFilter !== 'all' && r.status !== statusFilter) return false;
+      if (statusFilter === 'listened' && r.status === 'to_listen') return false;
+      if (statusFilter === 'rotation' && r.status !== 'rotation') return false;
+      if (statusFilter === 'to_listen' && r.status !== 'to_listen') return false;
       if (moodFilter !== 'all' && !r.moods.includes(moodFilter)) return false;
       if (vinylFilter === 'owned' && !r.vinyl) return false;
       if (vinylFilter === 'wishlist' && !r.vinylWishlist) return false;
@@ -102,8 +106,8 @@ export const RecordsApp: React.FC<RecordsAppProps> = ({ embedded = false }) => {
   const counts = useMemo(
     () => ({
       all: records.length,
+      listened: records.filter((r) => r.status !== 'to_listen').length,
       rotation: records.filter((r) => r.status === 'rotation').length,
-      archive: records.filter((r) => r.status === 'archive').length,
       to_listen: records.filter((r) => r.status === 'to_listen').length,
     }),
     [records]
@@ -654,7 +658,7 @@ const RecordFormModal: React.FC<{
                 onChange={(e) => setStatus(e.target.value as RecordStatus)}
               >
                 <option value="rotation">On Rotation</option>
-                <option value="archive">Archive</option>
+                <option value="archive">Listened</option>
                 <option value="to_listen">To Listen</option>
               </select>
             </div>
