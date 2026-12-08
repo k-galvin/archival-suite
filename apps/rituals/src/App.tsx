@@ -334,8 +334,9 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
   };
 
   const slotJoyIntoDay = (joy: RitualJoy, dayKey: DayKey) => {
+    const isWeekend = dayKey === 'sat' || dayKey === 'sun';
     const field: 'beforeWork' | 'afterWork' =
-      joy.slot === 'before_work' ? 'beforeWork' : 'afterWork';
+      !isWeekend && joy.slot === 'before_work' ? 'beforeWork' : 'afterWork';
     const current = weekPlan.find((d) => d.dayKey === dayKey);
     const existing = current ? current[field].trim() : '';
     const nextVal = existing ? `${existing} · ${joy.title}` : joy.title;
@@ -667,10 +668,7 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                     afterWork: '',
                   };
                   const isToday = d.key === todayKey;
-                  const isPickingBefore =
-                    slotPicker?.dayKey === d.key && slotPicker?.field === 'beforeWork';
-                  const isPickingAfter =
-                    slotPicker?.dayKey === d.key && slotPicker?.field === 'afterWork';
+                  const isWeekend = d.key === 'sat' || d.key === 'sun';
                   return (
                     <div
                       key={d.key}
@@ -681,53 +679,81 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                         {isToday && <span className="rit-deskpad__today-dot" title="Today" />}
                       </div>
 
-                      <div className="rit-deskpad__slot">
-                        <div className="rit-deskpad__slot-head">
-                          <label htmlFor={`before-${d.key}`}>AM</label>
-                          <button
-                            type="button"
-                            className="rit-deskpad__pick-btn"
-                            title="Pick from Leisure"
-                            onClick={(e) => openSlotPicker(e, d.key, 'beforeWork')}
-                          >
-                            <Plus size={11} />
-                          </button>
+                      {isWeekend ? (
+                        <div className="rit-deskpad__slot rit-deskpad__slot--weekend">
+                          <div className="rit-deskpad__slot-head">
+                            <label htmlFor={`after-${d.key}`}>PLANS</label>
+                            <button
+                              type="button"
+                              className="rit-deskpad__pick-btn"
+                              title="Pick from Leisure"
+                              onClick={(e) => openSlotPicker(e, d.key, 'afterWork')}
+                            >
+                              <Plus size={11} />
+                            </button>
+                          </div>
+                          <textarea
+                            id={`after-${d.key}`}
+                            className="rit-deskpad__input rit-deskpad__input--weekend"
+                            rows={5}
+                            placeholder="Weekend plans…"
+                            value={plan.afterWork}
+                            onChange={(e) =>
+                              handleWeekChange(d.key, 'afterWork', e.target.value)
+                            }
+                          />
                         </div>
-                        <textarea
-                          id={`before-${d.key}`}
-                          className="rit-deskpad__input"
-                          rows={2}
-                          placeholder="Before work…"
-                          value={plan.beforeWork}
-                          onChange={(e) =>
-                            handleWeekChange(d.key, 'beforeWork', e.target.value)
-                          }
-                        />
-                      </div>
+                      ) : (
+                        <>
+                          <div className="rit-deskpad__slot">
+                            <div className="rit-deskpad__slot-head">
+                              <label htmlFor={`before-${d.key}`}>AM</label>
+                              <button
+                                type="button"
+                                className="rit-deskpad__pick-btn"
+                                title="Pick from Leisure"
+                                onClick={(e) => openSlotPicker(e, d.key, 'beforeWork')}
+                              >
+                                <Plus size={11} />
+                              </button>
+                            </div>
+                            <textarea
+                              id={`before-${d.key}`}
+                              className="rit-deskpad__input"
+                              rows={2}
+                              placeholder="Before work…"
+                              value={plan.beforeWork}
+                              onChange={(e) =>
+                                handleWeekChange(d.key, 'beforeWork', e.target.value)
+                              }
+                            />
+                          </div>
 
-                      <div className="rit-deskpad__slot">
-                        <div className="rit-deskpad__slot-head">
-                          <label htmlFor={`after-${d.key}`}>PM</label>
-                          <button
-                            type="button"
-                            className="rit-deskpad__pick-btn"
-                            title="Pick from Leisure"
-                            onClick={(e) => openSlotPicker(e, d.key, 'afterWork')}
-                          >
-                            <Plus size={11} />
-                          </button>
-                        </div>
-                        <textarea
-                          id={`after-${d.key}`}
-                          className="rit-deskpad__input"
-                          rows={2}
-                          placeholder="After work…"
-                          value={plan.afterWork}
-                          onChange={(e) =>
-                            handleWeekChange(d.key, 'afterWork', e.target.value)
-                          }
-                        />
-                      </div>
+                          <div className="rit-deskpad__slot">
+                            <div className="rit-deskpad__slot-head">
+                              <label htmlFor={`after-${d.key}`}>PM</label>
+                              <button
+                                type="button"
+                                className="rit-deskpad__pick-btn"
+                                title="Pick from Leisure"
+                                onClick={(e) => openSlotPicker(e, d.key, 'afterWork')}
+                              >
+                                <Plus size={11} />
+                              </button>
+                            </div>
+                            <textarea
+                              id={`after-${d.key}`}
+                              className="rit-deskpad__input"
+                              rows={2}
+                              placeholder="After work…"
+                              value={plan.afterWork}
+                              onChange={(e) =>
+                                handleWeekChange(d.key, 'afterWork', e.target.value)
+                              }
+                            />
+                          </div>
+                        </>
+                      )}
                     </div>
                   );
                 })}
