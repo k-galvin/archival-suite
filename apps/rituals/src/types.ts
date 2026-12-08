@@ -35,7 +35,7 @@ export interface RitualMovement {
   updatedAt?: string;
 }
 
-export type JoySlot = 'before_work' | 'after_work' | 'at_home' | 'weekend';
+export type JoySlot = 'anytime' | 'before_work' | 'after_work' | 'at_home' | 'weekend';
 export type JoyEnergy = 'zero' | 'gentle' | 'energizing';
 
 export interface RitualJoy {
@@ -70,6 +70,7 @@ export const DAYS_OF_WEEK: { key: DayKey; short: string; label: string }[] = [
 ];
 
 export const JOY_SLOT_LABELS: Record<JoySlot, string> = {
+  anytime: 'Anytime',
   before_work: 'Before Work',
   after_work: 'After Work',
   at_home: 'At Home',

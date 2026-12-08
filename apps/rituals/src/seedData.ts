@@ -254,11 +254,11 @@ export const SEED_JOYS: RitualJoy[] = [
   },
   {
     id: 'joy-pilates',
-    title: 'Morning Pilates',
-    slot: 'before_work',
+    title: 'Pilates',
+    slot: 'anytime',
     energy: 'energizing',
     duration: '1h',
-    notes: 'Take a reformer or mat Pilates class to kick off the morning.',
+    notes: 'Take a reformer or mat Pilates class.',
     favorite: false,
   },
   {
@@ -284,7 +284,7 @@ export const SEED_JOYS: RitualJoy[] = [
   {
     id: 'joy-balboa-walk',
     title: 'Balboa Walk',
-    slot: 'after_work',
+    slot: 'anytime',
     energy: 'gentle',
     duration: '1h',
     notes: 'Ride the ferry over to Balboa Island or stroll Lido Isle and grab a coffee or treat.',

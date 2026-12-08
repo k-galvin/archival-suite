@@ -322,7 +322,12 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
   }, [movements, energyFilter]);
 
   const filteredJoys = useMemo(() => {
-    return joys.filter((j) => joySlotFilter === 'all' || j.slot === joySlotFilter);
+    return joys.filter(
+      (j) =>
+        joySlotFilter === 'all' ||
+        j.slot === joySlotFilter ||
+        (j.slot === 'anytime' && joySlotFilter !== 'at_home')
+    );
   }, [joys, joySlotFilter]);
 
   const handlePickForMe = () => {
@@ -754,7 +759,7 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
             {/* Joy Menu */}
             <div className="rit-filters">
               <div className="rit-pill-group">
-                {(['all', 'before_work', 'after_work', 'at_home', 'weekend'] as const).map(
+                {(['all', 'anytime', 'before_work', 'after_work', 'at_home', 'weekend'] as const).map(
                   (slot) => (
                     <button
                       key={slot}
@@ -1336,6 +1341,7 @@ const JoyFormModal: React.FC<{
             <div className="rit-field">
               <label>Best Time</label>
               <select value={slot} onChange={(e) => setSlot(e.target.value as JoySlot)}>
+                <option value="anytime">Anytime</option>
                 <option value="before_work">Before Work</option>
                 <option value="after_work">After Work</option>
                 <option value="at_home">At Home</option>
