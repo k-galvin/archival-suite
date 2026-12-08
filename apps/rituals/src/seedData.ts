@@ -226,6 +226,15 @@ export const SEED_JOYS: RitualJoy[] = [
     favorite: true,
   },
   {
+    id: 'joy-morning-walk',
+    title: 'Morning Walk',
+    slot: 'before_work',
+    energy: 'gentle',
+    duration: '30m',
+    notes: 'Get outside for a quick neighborhood walk and fresh morning air.',
+    favorite: false,
+  },
+  {
     id: 'joy-matcha-stretch',
     title: 'Matcha & Stretch',
     slot: 'before_work',
