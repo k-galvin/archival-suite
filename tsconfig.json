@@ -22,7 +22,8 @@
       "@beauty/*": ["./apps/beauty/src/*", "../beauty-app/src/*"],
       "@cinema/*": ["./apps/cinema/src/*", "../cinema-app/src/*"],
       "@books/*": ["./apps/books/src/*", "../books-app/src/*"],
-      "@rituals/*": ["./apps/rituals/src/*"]
+      "@rituals/*": ["./apps/rituals/src/*"],
+      "@records/*": ["./apps/records/src/*"]
     }
   },
   "include": ["src", "packages"]

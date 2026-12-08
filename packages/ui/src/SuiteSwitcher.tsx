@@ -11,7 +11,8 @@ export type SuiteAppId =
   | 'beauty'
   | 'cinema'
   | 'books'
-  | 'rituals';
+  | 'rituals'
+  | 'records';
 
 export interface SuiteVolume {
   id: SuiteAppId;
@@ -87,6 +88,14 @@ export const ARCHIVAL_VOLUMES: SuiteVolume[] = [
     subtitle: 'Protocols, Movement & Leisure',
     description: 'State-based care playbooks, Camilla Manor stretch & mobility library, and weekly leisure rhythm.',
     path: '/rituals',
+  },
+  {
+    id: 'records',
+    volume: 'VOL. 09',
+    name: 'Records',
+    subtitle: 'Favorite Albums & Rotation',
+    description: 'Curated favorite albums, on-rotation shelf, vinyl wishlist, and direct Spotify links.',
+    path: '/records',
   },
 ];
 
