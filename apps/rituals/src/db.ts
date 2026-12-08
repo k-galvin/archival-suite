@@ -2,7 +2,6 @@ import { getSupabaseClient, getAuthSession } from '@archival/supabase';
 import type {
   DayKey,
   JoyEnergy,
-  JoySlot,
   MovementEnergy,
   ProtocolStep,
   RitualJoy,
@@ -10,7 +9,7 @@ import type {
   RitualProtocol,
   WeekDayPlan,
 } from './types';
-import { DAYS_OF_WEEK } from './types';
+import { DAYS_OF_WEEK, parseJoySlots } from './types';
 
 const OWNER_UUID = 'dcd2012e-9bf4-4ca0-a423-276b1ed656b6';
 
@@ -93,10 +92,7 @@ function mapMovementRow(r: Record<string, any>): RitualMovement {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function mapJoyRow(r: Record<string, any>): RitualJoy {
-  const slot: JoySlot =
-    r.slot === 'before_work' || r.slot === 'after_work' || r.slot === 'at_home' || r.slot === 'weekend'
-      ? r.slot
-      : 'after_work';
+  const slot = parseJoySlots(String(r.slot || '')).join(',');
   const energy: JoyEnergy =
     r.energy === 'zero' || r.energy === 'gentle' || r.energy === 'energizing'
       ? r.energy
