@@ -301,4 +301,19 @@
       z-index: 22;
     }
   }
+
+  /* 9. Wired Earbuds -> Records */
+  .item-headphones {
+    left: 63%;
+    top: 55%;
+    width: 11%;
+    transform: rotate(10deg);
+    z-index: 26;
+
+    &:hover,
+    &:focus-visible {
+      transform: rotate(5deg) translate(4px, -18px) scale(1.06);
+      z-index: 28;
+    }
+  }
 }

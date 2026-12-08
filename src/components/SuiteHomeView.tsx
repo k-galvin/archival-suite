@@ -13,6 +13,7 @@ const MOBILE_VOLUMES: { id: SuiteAppId; vol: string; label: string }[] = [
   { id: 'cinema', vol: '06', label: 'Cinema' },
   { id: 'recipes', vol: '07', label: 'Recipes' },
   { id: 'rituals', vol: '08', label: 'Rituals' },
+  { id: 'records', vol: '09', label: 'Records' },
 ];
 
 interface SuiteHomeViewProps {
@@ -183,6 +184,19 @@ export const SuiteHomeView: React.FC<SuiteHomeViewProps> = ({
           aria-hidden="true"
           draggable={false}
         />
+
+        <button
+          type="button"
+          className="spill-item item-headphones"
+          onClick={() => onSelectApp('records')}
+          onMouseEnter={() => setHoveredSection('Records')}
+          onMouseLeave={() => setHoveredSection(null)}
+          onFocus={() => setHoveredSection('Records')}
+          onBlur={() => setHoveredSection(null)}
+          aria-label="Open Records"
+        >
+          <img src="/home/headphones.png" alt="Wired earbuds" draggable={false} />
+        </button>
       </div>
     </div>
   );
