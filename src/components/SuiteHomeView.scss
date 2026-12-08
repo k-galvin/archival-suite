@@ -304,15 +304,15 @@
 
   /* 9. Wired Earbuds -> Records */
   .item-headphones {
-    left: 63%;
-    top: 55%;
+    left: 58%;
+    top: 56.5%;
     width: 11%;
-    transform: rotate(10deg);
+    transform: rotate(6deg);
     z-index: 21;
 
     &:hover,
     &:focus-visible {
-      transform: rotate(5deg) translate(4px, -18px) scale(1.06);
+      transform: rotate(2deg) translate(2px, -18px) scale(1.06);
       z-index: 23;
     }
   }
