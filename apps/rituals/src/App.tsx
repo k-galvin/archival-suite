@@ -128,7 +128,33 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
   const [slotPicker, setSlotPicker] = useState<{
     dayKey: DayKey;
     field: 'beforeWork' | 'afterWork';
+    top: number;
+    left: number;
   } | null>(null);
+
+  const openSlotPicker = (
+    e: React.MouseEvent<HTMLButtonElement>,
+    dayKey: DayKey,
+    field: 'beforeWork' | 'afterWork'
+  ) => {
+    if (slotPicker?.dayKey === dayKey && slotPicker?.field === field) {
+      setSlotPicker(null);
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const popoverWidth = 220;
+    const popoverHeight = 250;
+    const left = Math.min(
+      Math.max(12, rect.right - popoverWidth),
+      window.innerWidth - popoverWidth - 12
+    );
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const top =
+      spaceBelow >= popoverHeight + 12
+        ? rect.bottom + 6
+        : Math.max(12, rect.top - popoverHeight - 6);
+    setSlotPicker({ dayKey, field, top, left });
+  };
   // Filters
   const [energyFilter, setEnergyFilter] = useState<'all' | MovementEnergy>('all');
   const [joySlotFilter, setJoySlotFilter] = useState<'all' | JoySlot>('all');
@@ -662,11 +688,7 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                             type="button"
                             className="rit-deskpad__pick-btn"
                             title="Pick from Leisure"
-                            onClick={() =>
-                              setSlotPicker(
-                                isPickingBefore ? null : { dayKey: d.key, field: 'beforeWork' }
-                              )
-                            }
+                            onClick={(e) => openSlotPicker(e, d.key, 'beforeWork')}
                           >
                             <Plus size={11} />
                           </button>
@@ -681,26 +703,6 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                             handleWeekChange(d.key, 'beforeWork', e.target.value)
                           }
                         />
-                        {isPickingBefore && (
-                          <div className="rit-deskpad__popover">
-                            {joys.map((j) => (
-                              <button
-                                key={j.id}
-                                type="button"
-                                className="rit-deskpad__popover-item"
-                                onClick={() => {
-                                  const next = plan.beforeWork.trim()
-                                    ? `${plan.beforeWork.trim()} · ${j.title}`
-                                    : j.title;
-                                  handleWeekChange(d.key, 'beforeWork', next);
-                                  setSlotPicker(null);
-                                }}
-                              >
-                                {j.title}
-                              </button>
-                            ))}
-                          </div>
-                        )}
                       </div>
 
                       <div className="rit-deskpad__slot">
@@ -710,11 +712,7 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                             type="button"
                             className="rit-deskpad__pick-btn"
                             title="Pick from Leisure"
-                            onClick={() =>
-                              setSlotPicker(
-                                isPickingAfter ? null : { dayKey: d.key, field: 'afterWork' }
-                              )
-                            }
+                            onClick={(e) => openSlotPicker(e, d.key, 'afterWork')}
                           >
                             <Plus size={11} />
                           </button>
@@ -729,31 +727,49 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                             handleWeekChange(d.key, 'afterWork', e.target.value)
                           }
                         />
-                        {isPickingAfter && (
-                          <div className="rit-deskpad__popover">
-                            {joys.map((j) => (
-                              <button
-                                key={j.id}
-                                type="button"
-                                className="rit-deskpad__popover-item"
-                                onClick={() => {
-                                  const next = plan.afterWork.trim()
-                                    ? `${plan.afterWork.trim()} · ${j.title}`
-                                    : j.title;
-                                  handleWeekChange(d.key, 'afterWork', next);
-                                  setSlotPicker(null);
-                                }}
-                              >
-                                {j.title}
-                              </button>
-                            ))}
-                          </div>
-                        )}
                       </div>
                     </div>
                   );
                 })}
               </div>
+
+              {slotPicker && (
+                <>
+                  <div
+                    className="rit-deskpad__popover-backdrop"
+                    onClick={() => setSlotPicker(null)}
+                  />
+                  <div
+                    className="rit-deskpad__popover"
+                    style={{ top: slotPicker.top, left: slotPicker.left }}
+                  >
+                    {joys.map((j) => {
+                      const plan = weekPlan.find((w) => w.dayKey === slotPicker.dayKey) || {
+                        dayKey: slotPicker.dayKey,
+                        beforeWork: '',
+                        afterWork: '',
+                      };
+                      const currentVal = plan[slotPicker.field];
+                      return (
+                        <button
+                          key={j.id}
+                          type="button"
+                          className="rit-deskpad__popover-item"
+                          onClick={() => {
+                            const next = currentVal.trim()
+                              ? `${currentVal.trim()} · ${j.title}`
+                              : j.title;
+                            handleWeekChange(slotPicker.dayKey, slotPicker.field, next);
+                            setSlotPicker(null);
+                          }}
+                        >
+                          {j.title}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
             </div>
 
             {/* Joy Menu */}

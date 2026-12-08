@@ -757,17 +757,21 @@
     }
   }
 
+  .rit-deskpad__popover-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 59;
+  }
+
   .rit-deskpad__popover {
-    position: absolute;
-    left: 0;
-    top: 22px;
-    z-index: 30;
-    width: 210px;
-    max-height: 200px;
+    position: fixed;
+    z-index: 60;
+    width: 220px;
+    max-height: 250px;
     overflow-y: auto;
     background: #ffffff;
     border: 1px solid var(--rit-border-strong);
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.14);
     display: flex;
     flex-direction: column;
   }
