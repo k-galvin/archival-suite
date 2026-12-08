@@ -769,14 +769,27 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                     className="rit-deskpad__popover"
                     style={{ top: slotPicker.top, left: slotPicker.left }}
                   >
-                    {joys.map((j) => {
+                    {(() => {
+                      const isWeekendDay =
+                        slotPicker.dayKey === 'sat' || slotPicker.dayKey === 'sun';
+                      const allowedSlots: JoySlot[] = isWeekendDay
+                        ? ['weekend', 'anytime', 'at_home']
+                        : slotPicker.field === 'beforeWork'
+                          ? ['before_work', 'anytime']
+                          : ['after_work', 'anytime', 'at_home'];
+                      const pickerJoys = joys
+                        .filter((j) => allowedSlots.includes(j.slot))
+                        .sort(
+                          (a, b) =>
+                            allowedSlots.indexOf(a.slot) - allowedSlots.indexOf(b.slot)
+                        );
                       const plan = weekPlan.find((w) => w.dayKey === slotPicker.dayKey) || {
                         dayKey: slotPicker.dayKey,
                         beforeWork: '',
                         afterWork: '',
                       };
                       const currentVal = plan[slotPicker.field];
-                      return (
+                      return pickerJoys.map((j) => (
                         <button
                           key={j.id}
                           type="button"
@@ -791,8 +804,8 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                         >
                           {j.title}
                         </button>
-                      );
-                    })}
+                      ));
+                    })()}
                   </div>
                 </>
               )}
