@@ -146,9 +146,10 @@ export const RecordsApp: React.FC<RecordsAppProps> = ({ embedded = false }) => {
       <header className="rec-nav">
         <div className="rec-nav__inner">
           <div className="rec-nav__brand">
-            <span className="rec-nav__vol">VOL. 07</span>
-            <span className="rec-nav__sep">/</span>
-            <span className="rec-nav__title">Records</span>
+            <span className="rec-nav__dot" aria-hidden="true" />
+            <span className="rec-nav__name">ARCHIVAL</span>
+            <span className="rec-nav__sep" aria-hidden="true">//</span>
+            <span className="rec-nav__sub">RECORDS</span>
           </div>
 
           <nav className="rec-nav__tabs" aria-label="Record shelves">

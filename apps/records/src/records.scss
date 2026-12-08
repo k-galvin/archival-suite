@@ -52,29 +52,40 @@
 
   .rec-nav__brand {
     display: flex;
-    align-items: baseline;
-    gap: 8px;
+    align-items: center;
+    gap: 0.5rem;
   }
 
-  .rec-nav__vol {
-    font-family: var(--rec-font-mono);
-    font-size: 10px;
-    letter-spacing: 0.2em;
+  .rec-nav__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50% !important;
+    background: var(--rec-cobalt);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .rec-nav__name {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
     color: var(--rec-cobalt);
-    font-weight: 700;
+    text-transform: uppercase;
+    line-height: 1;
   }
 
   .rec-nav__sep {
-    color: rgba(0, 0, 0, 0.2);
-    font-size: 12px;
+    font-family: var(--rec-font-mono);
+    font-size: 10px;
+    color: rgba(0, 0, 0, 0.22);
   }
 
-  .rec-nav__title {
-    font-family: var(--rec-font-serif);
-    font-style: italic;
-    font-size: 22px;
-    line-height: 1;
-    color: var(--rec-ink);
+  .rec-nav__sub {
+    font-family: var(--rec-font-mono);
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    color: var(--rec-subtle);
+    text-transform: uppercase;
   }
 
   .rec-nav__tabs {
