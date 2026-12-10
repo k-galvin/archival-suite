@@ -267,15 +267,15 @@
 
   .rit-heading {
     margin: 0;
-    font-family: var(--rit-font-serif);
-    font-style: italic;
-    font-weight: 400;
-    font-size: 32px;
-    line-height: 1.1;
+    font-family: var(--rit-font-sans);
+    font-weight: 600;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
     color: var(--rit-ink);
 
     @media (max-width: 720px) {
-      font-size: 26px;
+      font-size: 19px;
     }
   }
 
@@ -368,28 +368,26 @@
 
   .rit-protocol-card {
     position: relative;
-    background: #fcfcfb;
+    background: #ffffff;
     border: 1px solid var(--rit-border);
-    padding: 24px 24px 20px;
+    padding: 20px 20px 16px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 16px;
+    gap: 14px;
     min-width: 0;
     width: 100%;
     overflow: hidden;
     cursor: pointer;
-    transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+    transition: border-color 0.15s ease, background 0.15s ease;
 
     @media (max-width: 640px) {
-      padding: 18px 16px 16px;
+      padding: 16px;
       gap: 12px;
     }
 
     &:hover {
-      border-color: rgba(0, 71, 171, 0.45);
-      background: #ffffff;
-      transform: translateY(-2px);
+      border-color: var(--rit-ink);
 
       .rit-protocol-card__open {
         color: var(--rit-cobalt);
@@ -457,31 +455,27 @@
   }
 
   .rit-protocol-card__title {
-    margin: 0 0 8px;
-    font-family: var(--rit-font-serif);
-    font-weight: 400;
-    font-size: 28px;
-    line-height: 1.08;
-    letter-spacing: -0.01em;
+    margin: 0 0 6px;
+    font-family: var(--rit-font-sans);
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
     color: var(--rit-ink);
 
     @media (max-width: 640px) {
-      font-size: 24px;
-      margin-bottom: 6px;
+      font-size: 17px;
+      margin-bottom: 5px;
     }
   }
 
   .rit-protocol-card__mantra {
     margin: 0;
-    font-family: var(--rit-font-serif);
-    font-style: italic;
-    font-size: 16px;
-    line-height: 1.38;
+    font-family: var(--rit-font-sans);
+    font-style: normal;
+    font-size: 13px;
+    line-height: 1.48;
     color: var(--rit-muted);
-
-    @media (max-width: 640px) {
-      font-size: 15px;
-    }
   }
 
   .rit-protocol-card__preview {
@@ -642,10 +636,11 @@
   }
 
   .rit-movement-card__instructor {
-    font-family: var(--rit-font-serif);
-    font-style: italic;
-    font-size: 15px;
-    color: var(--rit-muted);
+    font-family: var(--rit-font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--rit-subtle);
   }
 
   .rit-movement-card__when {
@@ -749,11 +744,11 @@
 
   .rit-deskpad__title {
     margin: 0;
-    font-family: var(--rit-font-serif);
-    font-style: italic;
-    font-weight: 400;
-    font-size: 28px;
-    line-height: 1.05;
+    font-family: var(--rit-font-sans);
+    font-weight: 600;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
     color: var(--rit-ink);
   }
 
@@ -865,7 +860,6 @@
 
     &::placeholder {
       color: rgba(0, 0, 0, 0.24);
-      font-style: italic;
     }
 
     &--weekend {
@@ -1238,13 +1232,14 @@
 
   .rit-modal__title {
     margin: 2px 0 0;
-    font-family: var(--rit-font-serif);
-    font-weight: 400;
-    font-size: 28px;
-    line-height: 1.1;
+    font-family: var(--rit-font-sans);
+    font-weight: 600;
+    font-size: 21px;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
 
     @media (max-width: 640px) {
-      font-size: 24px;
+      font-size: 19px;
     }
   }
 

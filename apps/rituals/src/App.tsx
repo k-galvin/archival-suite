@@ -49,7 +49,6 @@ import {
   upsertWeekDayCloud,
   writeLocal,
 } from './db';
-import { ProtocolIllustration } from './ProtocolIllustration';
 import './rituals.scss';
 
 type ActiveTab = 'protocols' | 'movement' | 'joy';
@@ -703,12 +702,9 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                   >
                     <div className="rit-protocol-card__head">
                       <div className="rit-protocol-card__catalog">
-                        <span className="rit-protocol-card__num">NO. {num}</span>
+                        <span className="rit-protocol-card__num">{num}</span>
                         <span className="rit-protocol-card__sep">/</span>
                         <span>{proto.category}</span>
-                      </div>
-                      <div className="rit-protocol-card__art">
-                        <ProtocolIllustration id={proto.id} title={proto.title} size={76} />
                       </div>
                     </div>
 
@@ -1348,13 +1344,6 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
           <div className="rit-modal" onClick={(e) => e.stopPropagation()}>
             <div className="rit-modal__head">
               <div className="rit-modal__head-left">
-                <div className="rit-modal__art">
-                  <ProtocolIllustration
-                    id={viewingProtocol.id}
-                    title={viewingProtocol.title}
-                    size={62}
-                  />
-                </div>
                 <div>
                   <span className="rit-overline">{viewingProtocol.category}</span>
                   <h2 className="rit-modal__title">{viewingProtocol.title}</h2>
