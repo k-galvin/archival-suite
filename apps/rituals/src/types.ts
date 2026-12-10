@@ -19,9 +19,9 @@ export interface RitualProtocol {
 }
 
 export const PROTOCOL_CATEGORIES = [
-  'Relief',
+  'Body & Relief',
   'Travel & Sleep',
-  'Home & Reset',
+  'Home',
 ] as const;
 
 export type MovementEnergy = 'gentle' | 'moderate' | 'energizing';

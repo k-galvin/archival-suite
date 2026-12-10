@@ -270,11 +270,15 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
       if (t.includes('cold') && hasTopic(['coming down', 'cold'])) return false;
       if (t.includes('sick') && hasTopic(['sick'])) return false;
       if (t.includes('headache') && hasTopic(['headache', 'migraine'])) return false;
-      if (t.includes('jet lag') && hasTopic(['jet lag', 'post travel', 'post-travel'])) return false;
+      if (t.includes('sunburn') && hasTopic(['sunburn', 'too much sun'])) return false;
+      if (t.includes('pre-trip') && hasTopic(['pre-trip', 'pre trip'])) return false;
+      if (t.includes('jet lag') && hasTopic(['jet lag'])) return false;
+      if (t.includes('post travel') && hasTopic(['post travel', 'post-travel'])) return false;
       if (t.includes('sleep') && hasTopic(['sleep'])) return false;
       if (t.includes('sunday') && hasTopic(['sunday'])) return false;
       if (t.includes('cramps') && hasTopic(['cramps', 'period'])) return false;
       if (t.includes('spring clean') && hasTopic(['spring clean'])) return false;
+      if (t.includes('hosting') && hasTopic(['hosting', 'people over'])) return false;
       return true;
     });
   }, [protocols]);
@@ -1607,7 +1611,7 @@ const ProtocolFormModal: React.FC<{
   onSave: (p: RitualProtocol) => void;
 }> = ({ initial, nextOrder, onClose, onSave }) => {
   const [title, setTitle] = useState(initial?.title || '');
-  const [category, setCategory] = useState(initial?.category || 'Relief');
+  const [category, setCategory] = useState(initial?.category || 'Body & Relief');
   const [mantra, setMantra] = useState(initial?.mantra || '');
   const [stepsText, setStepsText] = useState(
     initial
@@ -1644,7 +1648,7 @@ const ProtocolFormModal: React.FC<{
     onSave({
       id,
       title: title.trim(),
-      category: category.trim() || 'Relief',
+      category: category.trim() || 'Body & Relief',
       mantra: mantra.trim(),
       steps,
       essentials,
