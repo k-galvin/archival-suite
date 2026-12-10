@@ -116,11 +116,6 @@ function findLinkedMovement(
   return bestScore >= 5 ? best : null;
 }
 
-function getPrimaryJoySlot(joy: RitualJoy): JoySlot {
-  const slots = parseJoySlots(joy.slot);
-  return slots[0] || 'after_work';
-}
-
 const MENU_GROUP_ORDER: JoySlot[] = [
   'before_work',
   'after_work',
@@ -432,7 +427,7 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
     });
     deleteJoyCloud(id);
     if (spotlightJoy?.id === id) setSpotlightJoy(null);
-    if (expandedJoyId === id) setExpandedJoyId(null);
+    if (expandedJoyId?.endsWith(`:${id}`)) setExpandedJoyId(null);
   };
 
   // Weekly strip updates
@@ -551,7 +546,7 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
     }
     const groups: { slot: JoySlot; label: string; items: RitualJoy[] }[] = [];
     for (const slot of MENU_GROUP_ORDER) {
-      const items = filteredJoys.filter((j) => getPrimaryJoySlot(j) === slot);
+      const items = filteredJoys.filter((j) => parseJoySlots(j.slot).includes(slot));
       if (items.length > 0) {
         groups.push({ slot, label: JOY_SLOT_LABELS[slot], items });
       }
@@ -1312,23 +1307,24 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
 
                     <ul className="rit-menu-list">
                       {group.items.map((joy) => {
-                        const isExpanded = expandedJoyId === joy.id;
+                        const rowKey = `${group.slot}:${joy.id}`;
+                        const isExpanded = expandedJoyId === rowKey;
                         return (
                           <li
-                            key={joy.id}
+                            key={rowKey}
                             className={`rit-menu-row ${isExpanded ? 'is-expanded' : ''}`}
                           >
                             <div
                               className="rit-menu-row__main"
                               onClick={() =>
-                                setExpandedJoyId(isExpanded ? null : joy.id)
+                                setExpandedJoyId(isExpanded ? null : rowKey)
                               }
                               role="button"
                               tabIndex={0}
                               onKeyDown={(e) => {
                                 if (e.key === 'Enter' || e.key === ' ') {
                                   e.preventDefault();
-                                  setExpandedJoyId(isExpanded ? null : joy.id);
+                                  setExpandedJoyId(isExpanded ? null : rowKey);
                                 }
                               }}
                             >
