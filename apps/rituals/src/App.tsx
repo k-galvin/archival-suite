@@ -119,9 +119,7 @@ function findLinkedMovement(
 const MENU_GROUP_ORDER: JoySlot[] = [
   'before_work',
   'after_work',
-  'at_home',
   'weekend',
-  'anytime',
 ];
 
 export interface RitualsAppProps {
@@ -526,11 +524,7 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
     return joys.filter((j) => {
       if (joyEnergyFilter !== 'all' && j.energy !== joyEnergyFilter) return false;
       if (joySlotFilter === 'all') return true;
-      const slots = parseJoySlots(j.slot);
-      return (
-        slots.includes(joySlotFilter) ||
-        (slots.includes('anytime') && joySlotFilter !== 'at_home')
-      );
+      return parseJoySlots(j.slot).includes(joySlotFilter);
     });
   }, [joys, joySlotFilter, joyEnergyFilter]);
 
@@ -1170,10 +1164,10 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                       const isWeekendDay =
                         slotPicker.dayKey === 'sat' || slotPicker.dayKey === 'sun';
                       const allowedSlots: JoySlot[] = isWeekendDay
-                        ? ['weekend', 'anytime', 'at_home']
+                        ? ['weekend']
                         : slotPicker.field === 'beforeWork'
-                          ? ['before_work', 'anytime']
-                          : ['after_work', 'anytime', 'at_home'];
+                          ? ['before_work']
+                          : ['after_work'];
                       const slotRank = (j: RitualJoy) => {
                         const slots = parseJoySlots(j.slot);
                         const idx = allowedSlots.findIndex((s) => slots.includes(s));
@@ -1213,7 +1207,7 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
             {/* Scannable Leisure Menu Controls */}
             <div className="rit-filters">
               <div className="rit-pill-group">
-                {(['all', 'before_work', 'after_work', 'at_home', 'weekend'] as const).map(
+                {(['all', 'before_work', 'after_work', 'weekend'] as const).map(
                   (slot) => (
                     <button
                       key={slot}
@@ -1872,13 +1866,11 @@ const JoyFormModal: React.FC<{
 
   const toggleSlot = (s: JoySlot) => {
     setSlots((prev) => {
-      if (s === 'anytime') return ['anytime'];
-      const withoutAnytime = prev.filter((x) => x !== 'anytime');
-      if (withoutAnytime.includes(s)) {
-        const next = withoutAnytime.filter((x) => x !== s);
+      if (prev.includes(s)) {
+        const next = prev.filter((x) => x !== s);
         return next.length > 0 ? next : [s];
       }
-      return [...withoutAnytime, s];
+      return [...prev, s];
     });
   };
 
@@ -1918,7 +1910,7 @@ const JoyFormModal: React.FC<{
           <div className="rit-field">
             <label>Best Time (select one or more)</label>
             <div className="rit-pill-group">
-              {(['anytime', 'before_work', 'after_work', 'at_home', 'weekend'] as const).map(
+              {(['before_work', 'after_work', 'weekend'] as const).map(
                 (s) => (
                   <button
                     key={s}

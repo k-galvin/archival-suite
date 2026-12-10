@@ -74,7 +74,7 @@ export function decodeMovementNotes(raw: string): { bestFor: string; notes: stri
   };
 }
 
-export type JoySlot = 'anytime' | 'before_work' | 'after_work' | 'at_home' | 'weekend';
+export type JoySlot = 'before_work' | 'after_work' | 'weekend';
 export type JoyEnergy = 'zero' | 'gentle' | 'energizing';
 
 export interface RitualJoy {
@@ -110,21 +110,32 @@ export const DAYS_OF_WEEK: { key: DayKey; short: string; label: string }[] = [
 ];
 
 export const JOY_SLOT_LABELS: Record<JoySlot, string> = {
-  anytime: 'Anytime',
   before_work: 'Before Work',
   after_work: 'After Work',
-  at_home: 'At Home',
   weekend: 'Weekend',
 };
 
 const VALID_JOY_SLOTS = new Set<string>(Object.keys(JOY_SLOT_LABELS));
 
 export function parseJoySlots(slot: string): JoySlot[] {
-  const parts = String(slot || '')
+  const rawParts = String(slot || '')
     .split(',')
     .map((s) => s.trim())
-    .filter((s): s is JoySlot => VALID_JOY_SLOTS.has(s));
-  return parts.length > 0 ? parts : ['after_work'];
+    .filter(Boolean);
+  const out = new Set<JoySlot>();
+  for (const p of rawParts) {
+    if (p === 'anytime') {
+      out.add('before_work');
+      out.add('after_work');
+      out.add('weekend');
+    } else if (p === 'at_home') {
+      out.add('after_work');
+      out.add('weekend');
+    } else if (VALID_JOY_SLOTS.has(p)) {
+      out.add(p as JoySlot);
+    }
+  }
+  return out.size > 0 ? Array.from(out) : ['after_work'];
 }
 
 export function formatJoySlotLabel(slot: string): string {
