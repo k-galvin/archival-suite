@@ -7,6 +7,7 @@ export interface ProtocolStep {
 export interface RitualProtocol {
   id: string;
   title: string;
+  /** Short situational trigger / strategy line */
   mantra: string;
   category: string;
   steps: ProtocolStep[];
@@ -17,7 +18,22 @@ export interface RitualProtocol {
   updatedAt?: string;
 }
 
+export const PROTOCOL_CATEGORIES = [
+  'Relief',
+  'Travel & Sleep',
+  'Home & Reset',
+] as const;
+
 export type MovementEnergy = 'gentle' | 'moderate' | 'energizing';
+
+export const MOVEMENT_SITUATIONS = [
+  'Morning',
+  'Desk & Neck',
+  'Hips & Travel',
+  'Recovery & Sleep',
+  'Strength & Core',
+  'Full Reset',
+] as const;
 
 export interface RitualMovement {
   id: string;
@@ -28,11 +44,34 @@ export interface RitualMovement {
   durationMins: number | null;
   videoUrl: string;
   steps: ProtocolStep[];
+  /** Prescriptive trigger: when to reach for this routine */
+  bestFor?: string;
   notes: string;
   favorite: boolean;
   sortOrder: number;
   createdAt?: string;
   updatedAt?: string;
+}
+
+const BEST_FOR_SEP = '\n---\n';
+
+export function encodeMovementNotes(bestFor: string | undefined, notes: string): string {
+  const bf = (bestFor || '').trim();
+  const n = (notes || '').trim();
+  if (!bf) return n;
+  return n ? `${bf}${BEST_FOR_SEP}${n}` : `${bf}${BEST_FOR_SEP}`;
+}
+
+export function decodeMovementNotes(raw: string): { bestFor: string; notes: string } {
+  const str = String(raw || '');
+  const idx = str.indexOf(BEST_FOR_SEP);
+  if (idx === -1) {
+    return { bestFor: '', notes: str.trim() };
+  }
+  return {
+    bestFor: str.slice(0, idx).trim(),
+    notes: str.slice(idx + BEST_FOR_SEP.length).trim(),
+  };
 }
 
 export type JoySlot = 'anytime' | 'before_work' | 'after_work' | 'at_home' | 'weekend';

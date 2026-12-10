@@ -53,6 +53,7 @@ const PATH_TO_APP: Record<string, SuiteAppId> = {
   '/movies': 'cinema',
   '/books': 'books',
   '/library': 'books',
+  '/wellness': 'rituals',
   '/rituals': 'rituals',
   '/care': 'rituals',
   '/records': 'records',
@@ -68,7 +69,7 @@ const APP_TO_PATH: Record<SuiteAppId, string> = {
   beauty: '/beauty',
   cinema: '/cinema',
   books: '/books',
-  rituals: '/rituals',
+  rituals: '/wellness',
   records: '/records',
 };
 

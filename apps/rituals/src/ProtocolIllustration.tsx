@@ -8,14 +8,14 @@ interface ProtocolIllustrationProps {
 
 function resolveIllustrationSrc(id: string, title: string): string | null {
   const key = `${id} ${title}`.toLowerCase();
-  if (key.includes('coming') || key.includes('immunity')) return '/rituals/coming-down.jpg';
+  if (key.includes('coming') || key.includes('cold') || key.includes('immunity')) return '/rituals/coming-down.jpg';
   if (key.includes('sick')) return '/rituals/sick-day.jpg';
+  if (key.includes('headache') || key.includes('screen') || key.includes('migraine')) return '/rituals/headache.jpg';
+  if (key.includes('jet') || key.includes('travel') || key.includes('flight')) return '/rituals/post-travel.jpg';
+  if (key.includes('sleep') || key.includes('insomnia')) return '/rituals/cant-sleep.jpg';
+  if (key.includes('spring') || key.includes('clean') || key.includes('sunday') || key.includes('reset')) return '/rituals/sunday-reset.jpg';
   if (key.includes('down') || key.includes('mood')) return '/rituals/feeling-down.jpg';
   if (key.includes('low') || key.includes('energy')) return '/rituals/low-energy.jpg';
-  if (key.includes('sunday') || key.includes('reset')) return '/rituals/sunday-reset.jpg';
-  if (key.includes('travel')) return '/rituals/post-travel.jpg';
-  if (key.includes('sleep')) return '/rituals/cant-sleep.jpg';
-  if (key.includes('headache') || key.includes('screen')) return '/rituals/headache.jpg';
   return null;
 }
 

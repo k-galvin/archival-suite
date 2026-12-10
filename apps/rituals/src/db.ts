@@ -9,7 +9,12 @@ import type {
   RitualProtocol,
   WeekDayPlan,
 } from './types';
-import { DAYS_OF_WEEK, parseJoySlots } from './types';
+import {
+  DAYS_OF_WEEK,
+  decodeMovementNotes,
+  encodeMovementNotes,
+  parseJoySlots,
+} from './types';
 
 const OWNER_UUID = 'dcd2012e-9bf4-4ca0-a423-276b1ed656b6';
 
@@ -73,16 +78,18 @@ function mapProtocolRow(r: Record<string, any>): RitualProtocol {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function mapMovementRow(r: Record<string, any>): RitualMovement {
   const energy = r.energy === 'moderate' || r.energy === 'energizing' ? r.energy : 'gentle';
+  const { bestFor, notes } = decodeMovementNotes(String(r.notes || ''));
   return {
     id: String(r.id),
     title: String(r.title || 'Untitled Routine'),
     instructor: String(r.instructor || ''),
-    category: String(r.category || 'Stretch'),
+    category: String(r.category || 'Morning'),
     energy: energy as MovementEnergy,
     durationMins: r.duration_mins != null ? Number(r.duration_mins) : null,
     videoUrl: String(r.video_url || ''),
     steps: parseSteps(r.steps),
-    notes: String(r.notes || ''),
+    bestFor,
+    notes,
     favorite: Boolean(r.favorite),
     sortOrder: Number(r.sort_order ?? 0),
     createdAt: r.created_at,
@@ -204,7 +211,7 @@ export async function upsertMovementCloud(m: RitualMovement): Promise<boolean> {
     duration_mins: m.durationMins,
     video_url: m.videoUrl.trim(),
     steps: m.steps,
-    notes: m.notes.trim(),
+    notes: encodeMovementNotes(m.bestFor, m.notes),
     favorite: m.favorite,
     sort_order: m.sortOrder,
     updated_at: now,

@@ -13,7 +13,7 @@ const MOBILE_VOLUMES: { id: SuiteAppId; vol: string; label: string }[] = [
   { id: 'cinema', vol: '06', label: 'Cinema' },
   { id: 'records', vol: '07', label: 'Records' },
   { id: 'recipes', vol: '08', label: 'Recipes' },
-  { id: 'rituals', vol: '09', label: 'Rituals' },
+  { id: 'rituals', vol: '09', label: 'Wellness' },
 ];
 
 interface SuiteHomeViewProps {
@@ -168,11 +168,11 @@ export const SuiteHomeView: React.FC<SuiteHomeViewProps> = ({
           type="button"
           className="spill-item item-tea"
           onClick={() => onSelectApp('rituals')}
-          onMouseEnter={() => setHoveredSection('Rituals')}
+          onMouseEnter={() => setHoveredSection('Wellness')}
           onMouseLeave={() => setHoveredSection(null)}
-          onFocus={() => setHoveredSection('Rituals')}
+          onFocus={() => setHoveredSection('Wellness')}
           onBlur={() => setHoveredSection(null)}
-          aria-label="Open Rituals"
+          aria-label="Open Wellness"
         >
           <img src="/home/tea.png" alt="Pacific Coast Mint tea packet" draggable={false} />
         </button>
