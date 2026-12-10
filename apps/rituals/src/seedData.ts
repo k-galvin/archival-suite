@@ -163,7 +163,7 @@ export const SEED_PROTOCOLS: RitualProtocol[] = [
   },
   {
     id: 'proto-spring-clean',
-    title: 'Spring Clean',
+    title: 'Deep Cleaning',
     mantra: '',
     category: 'Home',
     sortOrder: 11,
@@ -175,22 +175,6 @@ export const SEED_PROTOCOLS: RitualProtocol[] = [
       { id: 'sc-3', text: 'Kitchen & fridge: wipe shelves, toss expired pantry & bathroom items' },
       { id: 'sc-4', text: 'Surfaces & floors: mirrors, counters, switches, vacuum, and mop' },
       { id: 'sc-5', text: 'Fresh sheets and put the donation bag straight in the car' },
-    ],
-  },
-  {
-    id: 'proto-hosting',
-    title: 'Hosting',
-    mantra: '',
-    category: 'Home',
-    sortOrder: 12,
-    linkToJoy: false,
-    essentials: ['Fresh guest towel', 'Candle', 'Chilled drinks', 'Ice', 'Playlist / record'],
-    steps: [
-      { id: 'ho-1', text: 'Clear kitchen counters, coffee table, and entryway clutter' },
-      { id: 'ho-2', text: 'Guest bathroom check: fresh hand towel, full soap, extra toilet paper, candle' },
-      { id: 'ho-3', text: 'Chill wine/sparkling water, check ice, set out glasses' },
-      { id: 'ho-4', text: 'Set lighting (lamps on, overheads off) and put on a record or playlist' },
-      { id: 'ho-5', text: 'Put out one easy snack (olives, nuts, chips, or fruit) before people arrive' },
     ],
   },
 ];
