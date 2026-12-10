@@ -275,7 +275,7 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
       if (t.includes('jet lag') && hasTopic(['jet lag'])) return false;
       if (t.includes('post travel') && hasTopic(['post travel', 'post-travel'])) return false;
       if (t.includes('sleep') && hasTopic(['sleep'])) return false;
-      if (t.includes('sunday') && hasTopic(['sunday'])) return false;
+      if ((t.includes('weekly reset') || t.includes('sunday')) && hasTopic(['weekly reset', 'sunday'])) return false;
       if (t.includes('cramps') && hasTopic(['cramps', 'period'])) return false;
       if (t.includes('deep clean') && hasTopic(['deep clean', 'spring clean'])) return false;
       return true;
