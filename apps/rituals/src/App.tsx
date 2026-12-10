@@ -189,7 +189,7 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
   };
 
   // Filters
-  const [protocolCategoryFilter, setProtocolCategoryFilter] = useState<string>('all');
+  const [selectedProtocolId, setSelectedProtocolId] = useState<string | null>(null);
   const [movementSituationFilter, setMovementSituationFilter] = useState<string>('all');
   const [movementDurationFilter, setMovementDurationFilter] = useState<DurationBucket>('all');
   const [joySlotFilter, setJoySlotFilter] = useState<'all' | JoySlot>('all');
@@ -362,6 +362,7 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
       return next;
     });
     upsertProtocolCloud(proto);
+    setSelectedProtocolId(proto.id);
     if (viewingProtocol?.id === proto.id) setViewingProtocol(proto);
     setIsProtocolFormOpen(false);
     setEditingProtocol(null);
@@ -485,21 +486,17 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
     );
   }, [weekPlan]);
 
-  // Dynamic category lists
-  const protocolCategories = useMemo(() => {
-    const ordered: string[] = [...PROTOCOL_CATEGORIES];
-    for (const p of protocols) {
-      if (p.category && !ordered.includes(p.category)) {
-        ordered.push(p.category);
-      }
-    }
-    return ordered.filter((c) => protocols.some((p) => p.category === c));
-  }, [protocols]);
+  // Selected protocol for desktop split-pane
+  const activeProtocol = useMemo(() => {
+    if (protocols.length === 0) return null;
+    return protocols.find((p) => p.id === selectedProtocolId) || protocols[0];
+  }, [protocols, selectedProtocolId]);
 
-  const filteredProtocols = useMemo(() => {
-    if (protocolCategoryFilter === 'all') return protocols;
-    return protocols.filter((p) => p.category === protocolCategoryFilter);
-  }, [protocols, protocolCategoryFilter]);
+  const activeProtocolIndex = useMemo(() => {
+    if (!activeProtocol) return 0;
+    const idx = protocols.findIndex((p) => p.id === activeProtocol.id);
+    return idx >= 0 ? idx : 0;
+  }, [protocols, activeProtocol]);
 
   const movementSituations = useMemo(() => {
     const ordered: string[] = [...MOVEMENT_SITUATIONS];
@@ -641,109 +638,203 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
       </header>
 
       <main className="rit-main">
-        {/* ── TAB 1: PROTOCOLS ───────────────────────────── */}
+        {/* ── TAB 1: PROTOCOLS (EDITORIAL SPLIT-PANE INDEX) ── */}
         {activeTab === 'protocols' && (
-          <section>
-            <div className="rit-filters">
-              <div className="rit-pill-group">
-                <button
-                  type="button"
-                  className={`rit-pill ${protocolCategoryFilter === 'all' ? 'is-active' : ''}`}
-                  onClick={() => setProtocolCategoryFilter('all')}
-                >
-                  All ({protocols.length})
-                </button>
-                {protocolCategories.map((cat) => (
+          <section className="rit-proto-split">
+            {/* Left Index Rail */}
+            <aside className="rit-proto-index" aria-label="Protocol index">
+              <div className="rit-proto-index__head">
+                <span className="rit-proto-index__label">INDEX · {protocols.length}</span>
+                {missingStarterProtocols.length > 0 && (
                   <button
-                    key={cat}
                     type="button"
-                    className={`rit-pill ${protocolCategoryFilter === cat ? 'is-active' : ''}`}
-                    onClick={() => setProtocolCategoryFilter(cat)}
+                    className="rit-proto-index__sync"
+                    onClick={handleLoadStarterProtocols}
                   >
-                    {cat}
+                    <Sparkles size={10} /> +{missingStarterProtocols.length} New
                   </button>
-                ))}
+                )}
               </div>
 
-              {missingStarterProtocols.length > 0 && (
-                <button
-                  type="button"
-                  className="rit-btn rit-btn--ghost rit-btn--sm"
-                  onClick={handleLoadStarterProtocols}
-                >
-                  <Sparkles size={11} /> Add {missingStarterProtocols.length} New Protocols
-                </button>
-              )}
-            </div>
+              <ul className="rit-proto-index__list">
+                {protocols.map((proto, index) => {
+                  const doneCount = proto.steps.filter(
+                    (s) => checkedSteps[`${proto.id}:${s.id}`]
+                  ).length;
+                  const num = String(index + 1).padStart(2, '0');
+                  const isActive = activeProtocol?.id === proto.id;
+                  return (
+                    <li key={proto.id}>
+                      <button
+                        type="button"
+                        className={`rit-proto-index__item ${isActive ? 'is-active' : ''}`}
+                        onClick={() => {
+                          setSelectedProtocolId(proto.id);
+                          if (window.innerWidth <= 820) {
+                            setViewingProtocol(proto);
+                          }
+                        }}
+                      >
+                        <span className="rit-proto-index__num">{num}</span>
+                        <span className="rit-proto-index__title">{proto.title}</span>
+                        <span className="rit-proto-index__count">
+                          {doneCount > 0
+                            ? `${doneCount}/${proto.steps.length}`
+                            : proto.steps.length}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </aside>
 
-            <div className="rit-protocol-grid">
-              {filteredProtocols.map((proto, index) => {
-                const doneCount = proto.steps.filter(
-                  (s) => checkedSteps[`${proto.id}:${s.id}`]
-                ).length;
-                const pct =
-                  proto.steps.length > 0
-                    ? Math.round((doneCount / proto.steps.length) * 100)
-                    : 0;
-                const num = String(index + 1).padStart(2, '0');
-                return (
-                  <article
-                    key={proto.id}
-                    className="rit-protocol-card"
-                    onClick={() => setViewingProtocol(proto)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setViewingProtocol(proto);
-                      }
-                    }}
-                  >
-                    <div className="rit-protocol-card__head">
-                      <div className="rit-protocol-card__catalog">
-                        <span className="rit-protocol-card__num">{num}</span>
-                        <span className="rit-protocol-card__sep">/</span>
-                        <span>{proto.category}</span>
+            {/* Right Active Protocol Stage (Desktop) */}
+            {activeProtocol && (() => {
+              const doneCount = activeProtocol.steps.filter(
+                (s) => checkedSteps[`${activeProtocol.id}:${s.id}`]
+              ).length;
+              const pct =
+                activeProtocol.steps.length > 0
+                  ? Math.round((doneCount / activeProtocol.steps.length) * 100)
+                  : 0;
+              const activeNum = String(activeProtocolIndex + 1).padStart(2, '0');
+
+              return (
+                <article className="rit-proto-sheet">
+                  {pct > 0 && (
+                    <div
+                      className="rit-proto-sheet__progress"
+                      style={{ width: `${pct}%` }}
+                      aria-hidden="true"
+                    />
+                  )}
+
+                  <header className="rit-proto-sheet__head">
+                    <div className="rit-proto-sheet__id">
+                      <span className="rit-proto-sheet__num">{activeNum}</span>
+                      <div>
+                        <span className="rit-overline">{activeProtocol.category}</span>
+                        <h1 className="rit-proto-sheet__title">{activeProtocol.title}</h1>
                       </div>
                     </div>
 
-                    <div className="rit-protocol-card__body">
-                      <h2 className="rit-protocol-card__title">{proto.title}</h2>
-                      {proto.mantra && (
-                        <p className="rit-protocol-card__mantra">{proto.mantra}</p>
+                    <div className="rit-pill-group">
+                      {doneCount > 0 && (
+                        <button
+                          type="button"
+                          className="rit-btn rit-btn--ghost rit-btn--sm"
+                          onClick={() => resetProtocolChecks(activeProtocol)}
+                        >
+                          <RotateCcw size={11} /> Reset
+                        </button>
                       )}
-                      {proto.steps.length > 0 && (
-                        <ul className="rit-protocol-card__preview">
-                          {proto.steps.slice(0, 2).map((s) => (
-                            <li key={s.id}>{s.text}</li>
-                          ))}
-                        </ul>
-                      )}
+                      <button
+                        type="button"
+                        className="rit-icon-btn"
+                        onClick={() => {
+                          setEditingProtocol(activeProtocol);
+                          setIsProtocolFormOpen(true);
+                        }}
+                        aria-label="Edit protocol"
+                        title="Edit"
+                      >
+                        <Pencil size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className="rit-icon-btn"
+                        onClick={() => handleDeleteProtocol(activeProtocol.id)}
+                        aria-label="Delete protocol"
+                        title="Delete"
+                      >
+                        <Trash2 size={14} />
+                      </button>
                     </div>
+                  </header>
 
-                    <div className="rit-protocol-card__footer">
-                      <span>
+                  {activeProtocol.essentials.length > 0 && (
+                    <div className="rit-proto-sheet__kit">
+                      <span className="rit-proto-sheet__section-label">ON HAND</span>
+                      <div className="rit-essentials">
+                        {activeProtocol.essentials.map((item) => (
+                          <span key={item} className="rit-tag">
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="rit-proto-sheet__steps">
+                    <div className="rit-proto-sheet__steps-head">
+                      <span className="rit-proto-sheet__section-label">CHECKLIST</span>
+                      <span className="rit-proto-sheet__steps-count">
                         {doneCount > 0
-                          ? `${doneCount} of ${proto.steps.length} done`
-                          : `${proto.steps.length} steps`}
-                      </span>
-                      <span className="rit-protocol-card__open">
-                        Open <ArrowRight size={11} />
+                          ? `${doneCount} / ${activeProtocol.steps.length} DONE`
+                          : `${activeProtocol.steps.length} STEPS`}
                       </span>
                     </div>
 
-                    {pct > 0 && (
-                      <div
-                        className="rit-protocol-card__progress"
-                        style={{ width: `${pct}%` }}
-                        aria-hidden="true"
-                      />
-                    )}
-                  </article>
-                );
-              })}
-            </div>
+                    <ul className="rit-checklist rit-checklist--sheet">
+                      {activeProtocol.steps.map((step, idx) => {
+                        const isDone = Boolean(
+                          checkedSteps[`${activeProtocol.id}:${step.id}`]
+                        );
+                        const linkedMov = findLinkedMovement(step.text, movements);
+                        return (
+                          <li
+                            key={step.id}
+                            className={`rit-checklist__item ${isDone ? 'is-done' : ''}`}
+                            onClick={() => toggleStep(activeProtocol.id, step.id)}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={isDone}
+                              onChange={() => toggleStep(activeProtocol.id, step.id)}
+                              onClick={(e) => e.stopPropagation()}
+                            />
+                            <span className="rit-checklist__step-num">
+                              {String(idx + 1).padStart(2, '0')}
+                            </span>
+                            <div className="rit-checklist__body">
+                              <span className="rit-checklist__text">{step.text}</span>
+                              {step.why && (
+                                <span className="rit-checklist__why">{step.why}</span>
+                              )}
+                            </div>
+                            {linkedMov && (
+                              <a
+                                href={linkedMov.videoUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="rit-checklist__video-link"
+                                onClick={(e) => e.stopPropagation()}
+                                title={`Watch ${linkedMov.title}`}
+                              >
+                                Watch <ExternalLink size={11} />
+                              </a>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+
+                  {activeProtocol.linkToJoy && (
+                    <div className="rit-proto-sheet__foot">
+                      <button
+                        type="button"
+                        className="rit-btn rit-btn--primary rit-btn--sm"
+                        onClick={() => setActiveTab('joy')}
+                      >
+                        Open Leisure Menu <ArrowRight size={12} />
+                      </button>
+                    </div>
+                  )}
+                </article>
+              );
+            })()}
           </section>
         )}
 
