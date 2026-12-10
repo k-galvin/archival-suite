@@ -122,6 +122,7 @@ export async function fetchAllRitualsCloud(): Promise<{
   movements: RitualMovement[];
   joys: RitualJoy[];
   week: WeekDayPlan[];
+  hasWeekRows: boolean;
 } | null> {
   const supabase = getSupabaseClient();
   if (!supabase) return null;
@@ -159,6 +160,7 @@ export async function fetchAllRitualsCloud(): Promise<{
       movements: (mRes.data || []).map(mapMovementRow),
       joys: (jRes.data || []).map(mapJoyRow),
       week,
+      hasWeekRows: (wRes.data || []).length > 0,
     };
   } catch {
     return null;

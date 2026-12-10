@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   ChevronDown,
@@ -210,6 +210,9 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
 
   const todayKey = useMemo(getTodayKey, []);
 
+  // Debounce timers for weekly desk pad cloud sync (per dayKey)
+  const weekSaveTimersRef = useRef<Partial<Record<DayKey, number>>>({});
+
   // Load from Supabase (and seed cloud on first authenticated visit if empty)
   useEffect(() => {
     let mounted = true;
@@ -237,13 +240,21 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
         await Promise.all(SEED_JOYS.map((j) => upsertJoyCloud(j)));
       }
 
-      if (cloud.week.some((d) => d.beforeWork || d.afterWork)) {
+      if (cloud.hasWeekRows) {
         setWeekPlan(cloud.week);
         writeLocal('week', cloud.week);
+      } else {
+        const localWeek = readLocal<WeekDayPlan[]>('week', EMPTY_WEEK_PLAN);
+        if (localWeek.some((d) => d.beforeWork.trim() || d.afterWork.trim())) {
+          await Promise.all(localWeek.map((d) => upsertWeekDayCloud(d)));
+        }
       }
     });
     return () => {
       mounted = false;
+      Object.values(weekSaveTimersRef.current).forEach((t) => {
+        if (t !== undefined) window.clearTimeout(t);
+      });
     };
   }, []);
 
@@ -423,22 +434,32 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
 
   // Weekly strip updates
   const handleWeekChange = (dayKey: DayKey, field: 'beforeWork' | 'afterWork', value: string) => {
-    let updatedDay: WeekDayPlan | null = null;
+    const existing = weekPlan.find((d) => d.dayKey === dayKey) || {
+      dayKey,
+      beforeWork: '',
+      afterWork: '',
+    };
+    const updatedDay: WeekDayPlan = { ...existing, [field]: value };
+
     setWeekPlan((prev) => {
-      const next = prev.map((d) => {
-        if (d.dayKey === dayKey) {
-          updatedDay = { ...d, [field]: value };
-          return updatedDay;
-        }
-        return d;
-      });
+      const next = prev.map((d) => (d.dayKey === dayKey ? { ...d, [field]: value } : d));
       writeLocal('week', next);
       return next;
     });
-    if (updatedDay) upsertWeekDayCloud(updatedDay);
+
+    const prevTimer = weekSaveTimersRef.current[dayKey];
+    if (prevTimer !== undefined) window.clearTimeout(prevTimer);
+    weekSaveTimersRef.current[dayKey] = window.setTimeout(() => {
+      upsertWeekDayCloud(updatedDay);
+      delete weekSaveTimersRef.current[dayKey];
+    }, 350);
   };
 
   const handleClearWeek = () => {
+    Object.values(weekSaveTimersRef.current).forEach((t) => {
+      if (t !== undefined) window.clearTimeout(t);
+    });
+    weekSaveTimersRef.current = {};
     setWeekPlan(EMPTY_WEEK_PLAN);
     writeLocal('week', EMPTY_WEEK_PLAN);
     EMPTY_WEEK_PLAN.forEach((d) => upsertWeekDayCloud(d));
