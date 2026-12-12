@@ -1,21 +1,20 @@
-// Archival VOL. 08 // Rituals Design System
+// Archival VOL. 09 // Wellness (Rituals) Design System
 // Strictly scoped under .rituals-app so nothing leaks into archival-suite.
 
 .rituals-app {
-  --rit-bg: #ffffff;
-  --rit-surface: #f9f9f9;
-  --rit-ink: #1a1a1a;
-  --rit-muted: #666666;
-  --rit-subtle: #888888;
-  --rit-cobalt: #0047ab;
+  --rit-bg: var(--white, #ffffff);
+  --rit-surface: var(--surface-gray, #fafafa);
+  --rit-ink: var(--text-black, #1a1a1a);
+  --rit-muted: var(--text-medium-gray, #666666);
+  --rit-subtle: var(--text-light-gray, #888888);
+  --rit-cobalt: var(--accent-blue, #0047ab);
   --rit-cobalt-soft: rgba(0, 71, 171, 0.06);
-  --rit-border: rgba(0, 0, 0, 0.08);
+  --rit-border: var(--border-light, rgba(0, 0, 0, 0.08));
   --rit-border-strong: rgba(0, 0, 0, 0.18);
-  --rit-danger: #b42318;
+  --rit-danger: var(--error-red, #ef4444);
 
-  --rit-font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --rit-font-serif: "Instrument Serif", Georgia, serif;
-  --rit-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --rit-font-sans: var(--font-sans, "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  --rit-font-mono: var(--font-mono, "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace);
 
   background: var(--rit-bg);
   color: var(--rit-ink);
@@ -1287,19 +1286,6 @@
     align-items: flex-start;
     gap: 14px;
     min-width: 0;
-  }
-
-  .rit-modal__art {
-    color: var(--rit-cobalt);
-    flex-shrink: 0;
-    margin-top: 2px;
-
-    @media (max-width: 640px) {
-      img {
-        width: 48px !important;
-        height: 48px !important;
-      }
-    }
   }
 
   .rit-modal__title {

@@ -10,7 +10,7 @@ Unified master application and canonical Supabase infrastructure for the Archiva
 - **VOL. 06 — Cinema** (`k-galvin/cinema-app`): Curated personal archive of standout films & series you genuinely loved (not an exhaustive watch log; prefers Criterion Collection covers when available with full `4:5` framing)
 - **VOL. 07 — Records** (`apps/records`): Curated favorite albums, On Rotation & To Listen shelves, vinyl wishlist, and Spotify handoff
 - **VOL. 08 — Recipes** (`k-galvin/recipe-app`): Personal recipe archive, cook mode, and culinary notes
-- **VOL. 09 — Rituals** (`apps/rituals`): State-based care protocols, Camilla Manor stretch & mobility library, Leisure ideas, and Mon–Sun weekly desk pad
+- **VOL. 09 — Wellness** (`apps/rituals`): State-based care protocols, Camilla Manor stretch & mobility library, Leisure ideas, and Mon–Sun weekly desk pad
 
 ## Architecture
 
@@ -27,4 +27,4 @@ npm install
 npm run dev
 ```
 
-`vite.config.ts` resolves sub-apps from `apps/<name>/src` (Git submodules for Vercel/CI) and falls back to sibling directories (`../travel-app/src`, `../closet-app/src`, `../field-guide/src`, `../recipe-app/src`) for seamless local multi-repo development with HMR.
+`vite.config.ts` resolves sub-apps from `apps/<name>/src` (Git submodules for Vercel/CI) and falls back to sibling directories (`../closet-app/src`, `../beauty-app/src`, `../field-guide/src`, `../travel-app/src`, `../books-app/src`, `../cinema-app/src`, `../recipe-app/src`) for seamless local multi-repo development with HMR.

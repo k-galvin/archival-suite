@@ -1,5 +1,5 @@
-import type { Recipe } from '../src/types/recipe';
-import { generateLocalSuggestion } from '../src/lib/parser';
+import type { Recipe } from '../apps/recipes/src/types/recipe';
+import { generateLocalSuggestion } from '../apps/recipes/src/lib/parser';
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {

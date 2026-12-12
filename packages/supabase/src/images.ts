@@ -64,7 +64,13 @@ export interface StorageUploadResult {
 
 export const uploadCompressedImage = async (
   file: File,
-  bucket: 'closet-images' | 'field-guide-photos' | 'mise-images' | 'item-photos',
+  bucket:
+    | 'closet-images'
+    | 'beauty-images'
+    | 'field-guide-photos'
+    | 'mise-images'
+    | 'item-photos'
+    | 'media-covers',
   folder: string,
   options: { maxDimension?: number; quality?: number; preserveTransparency?: boolean } = {}
 ): Promise<StorageUploadResult> => {

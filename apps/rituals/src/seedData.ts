@@ -462,7 +462,7 @@ export const SEED_JOYS: RitualJoy[] = [
   {
     id: 'joy-pilates',
     title: 'Pilates',
-    slot: 'anytime',
+    slot: 'before_work,after_work,weekend',
     energy: 'energizing',
     duration: '1h',
     notes: 'Take a reformer or mat Pilates class.',
@@ -646,7 +646,7 @@ export const SEED_JOYS: RitualJoy[] = [
   {
     id: 'joy-bath-book',
     title: 'Long Bath & Book',
-    slot: 'at_home',
+    slot: 'after_work,weekend',
     energy: 'zero',
     duration: '45m',
     notes: 'Take a hot bath or long shower, put on fresh pajamas, and read with peppermint tea.',
@@ -655,7 +655,7 @@ export const SEED_JOYS: RitualJoy[] = [
   {
     id: 'joy-vinyl-reset',
     title: 'Vinyl & Reset',
-    slot: 'at_home',
+    slot: 'after_work,weekend',
     energy: 'gentle',
     duration: '45m',
     notes: 'Put on a record, water the plants, and flip through a magazine or art book.',

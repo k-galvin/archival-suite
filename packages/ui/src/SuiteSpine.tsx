@@ -4,20 +4,18 @@ import './SuiteSpine.scss';
 export interface SuiteSpineProps {
   activeVolume: string;
   onOpenSwitcher?: () => void;
-  onGoHome?: () => void;
 }
 
 export const SuiteSpine: React.FC<SuiteSpineProps> = ({
   activeVolume,
   onOpenSwitcher,
-  onGoHome,
 }) => {
   return (
     <aside className="suite-spine" aria-label="Archival Suite Spine">
       <button
         type="button"
         className="suite-spine__brand"
-        onClick={onOpenSwitcher || onGoHome}
+        onClick={onOpenSwitcher}
         title="Switch Archival Volume"
       >
         <span className="suite-spine__dot" />

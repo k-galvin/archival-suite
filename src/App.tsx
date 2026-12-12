@@ -130,7 +130,6 @@ export const App: React.FC = () => {
         <SuiteSpine
           activeVolume={activeVolumeLabel}
           onOpenSwitcher={() => setSwitcherOpen(true)}
-          onGoHome={() => navigateToApp('home')}
         />
       )}
 

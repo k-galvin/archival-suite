@@ -16,8 +16,6 @@ import {
   parseJoySlots,
 } from './types';
 
-const OWNER_UUID = 'dcd2012e-9bf4-4ca0-a423-276b1ed656b6';
-
 const LS_KEYS = {
   protocols: 'archival_rituals_protocols_v1',
   movements: 'archival_rituals_movements_v1',
@@ -65,7 +63,7 @@ function mapProtocolRow(r: Record<string, any>): RitualProtocol {
     id: String(r.id),
     title: String(r.title || 'Untitled Protocol'),
     mantra: String(r.mantra || ''),
-    category: String(r.category || 'Recovery'),
+    category: String(r.category || 'Body & Relief'),
     steps: parseSteps(r.steps),
     essentials: Array.isArray(r.essentials) ? r.essentials.map(String) : [],
     linkToJoy: Boolean(r.link_to_joy),
@@ -175,10 +173,10 @@ export async function upsertProtocolCloud(p: RitualProtocol): Promise<boolean> {
   const now = new Date().toISOString();
   const { error } = await supabase.from('ritual_protocols').upsert({
     id: p.id,
-    user_id: session.user.id || OWNER_UUID,
+    user_id: session.user.id,
     title: p.title.trim(),
     mantra: p.mantra.trim(),
-    category: p.category.trim() || 'Recovery',
+    category: p.category.trim() || 'Body & Relief',
     steps: p.steps,
     essentials: p.essentials,
     link_to_joy: p.linkToJoy,
@@ -205,10 +203,10 @@ export async function upsertMovementCloud(m: RitualMovement): Promise<boolean> {
   const now = new Date().toISOString();
   const { error } = await supabase.from('ritual_movements').upsert({
     id: m.id,
-    user_id: session.user.id || OWNER_UUID,
+    user_id: session.user.id,
     title: m.title.trim(),
     instructor: m.instructor.trim(),
-    category: m.category.trim() || 'Stretch',
+    category: m.category.trim() || 'Morning',
     energy: m.energy,
     duration_mins: m.durationMins,
     video_url: m.videoUrl.trim(),
@@ -238,7 +236,7 @@ export async function upsertJoyCloud(j: RitualJoy): Promise<boolean> {
   const now = new Date().toISOString();
   const { error } = await supabase.from('ritual_joys').upsert({
     id: j.id,
-    user_id: session.user.id || OWNER_UUID,
+    user_id: session.user.id,
     title: j.title.trim(),
     slot: j.slot,
     energy: j.energy,
@@ -267,7 +265,7 @@ export async function upsertWeekDayCloud(day: WeekDayPlan): Promise<boolean> {
   const now = new Date().toISOString();
   const { error } = await supabase.from('ritual_week_plan').upsert({
     day_key: day.dayKey,
-    user_id: session.user.id || OWNER_UUID,
+    user_id: session.user.id,
     before_work: day.beforeWork,
     after_work: day.afterWork,
     updated_at: now,

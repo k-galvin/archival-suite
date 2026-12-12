@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, ArrowUpRight } from 'lucide-react';
+import { X } from 'lucide-react';
 import './SuiteSwitcher.scss';
 
 export type SuiteAppId =
@@ -19,9 +19,7 @@ export interface SuiteVolume {
   volume: string;
   name: string;
   subtitle: string;
-  description: string;
   path: string;
-  externalUrl?: string;
 }
 
 export const ARCHIVAL_VOLUMES: SuiteVolume[] = [
@@ -30,7 +28,6 @@ export const ARCHIVAL_VOLUMES: SuiteVolume[] = [
     volume: 'VOL. 01',
     name: 'Wardrobe',
     subtitle: 'Closet & Packing Capsules',
-    description: 'Clothes, outfit studio, weekly lookbook, and curated packing capsules.',
     path: '/wardrobe',
   },
   {
@@ -38,7 +35,6 @@ export const ARCHIVAL_VOLUMES: SuiteVolume[] = [
     volume: 'VOL. 02',
     name: 'Beauty',
     subtitle: 'Vanity & Rituals',
-    description: 'Makeup, skincare, and hair inventory with daily & weekly routines.',
     path: '/beauty',
   },
   {
@@ -46,7 +42,6 @@ export const ARCHIVAL_VOLUMES: SuiteVolume[] = [
     volume: 'VOL. 03',
     name: 'Field Guide',
     subtitle: 'Personal City Index',
-    description: 'Curated coffee, ceramics, bakeries, bookshops, and visited city archives.',
     path: '/guide',
   },
   {
@@ -54,23 +49,20 @@ export const ARCHIVAL_VOLUMES: SuiteVolume[] = [
     volume: 'VOL. 04',
     name: 'Travel',
     subtitle: 'Itinerary & Trip Archive',
-    description: 'Flights, stays, neighborhood maps, packing lists, and pre-trip logistics.',
     path: '/travel',
   },
   {
     id: 'books',
     volume: 'VOL. 05',
     name: 'Books',
-    subtitle: 'Personal Library & TBR',
-    description: 'Reading log, want-to-read shelf, ratings, notes, and favorite passages.',
+    subtitle: 'Curated Library & TBR',
     path: '/books',
   },
   {
     id: 'cinema',
     volume: 'VOL. 06',
     name: 'Cinema',
-    subtitle: 'Film & Television Log',
-    description: 'Movies and TV shows watched, watching, and saved to watch.',
+    subtitle: 'Curated Film & Series Archive',
     path: '/cinema',
   },
   {
@@ -78,7 +70,6 @@ export const ARCHIVAL_VOLUMES: SuiteVolume[] = [
     volume: 'VOL. 07',
     name: 'Records',
     subtitle: 'Favorite Albums & Rotation',
-    description: 'Curated favorite albums, on-rotation shelf, vinyl wishlist, and direct Spotify links.',
     path: '/records',
   },
   {
@@ -86,7 +77,6 @@ export const ARCHIVAL_VOLUMES: SuiteVolume[] = [
     volume: 'VOL. 08',
     name: 'Recipes',
     subtitle: 'Culinary & Kitchen Index',
-    description: 'Personal recipe archive, cook mode, ingredient scaling, and culinary notes.',
     path: '/recipes',
   },
   {
@@ -94,7 +84,6 @@ export const ARCHIVAL_VOLUMES: SuiteVolume[] = [
     volume: 'VOL. 09',
     name: 'Wellness',
     subtitle: 'Protocols, Movement & Leisure',
-    description: 'Situational care playbooks, Camilla Manor movement library, and scannable weekly leisure menu.',
     path: '/wellness',
   },
 ];
@@ -150,46 +139,23 @@ export const SuiteSwitcher: React.FC<SuiteSwitcherProps> = ({
         <div className="suite-switcher__divider" />
 
         <div className="suite-switcher__list">
-          {ARCHIVAL_VOLUMES.map((vol) => {
-            if (vol.externalUrl) {
-              return (
-                <a
-                  key={vol.id}
-                  href={vol.externalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="suite-switcher__item"
-                  onClick={onClose}
-                >
-                  <span className="suite-switcher__vol font-mono">{vol.volume}</span>
-                  <div className="suite-switcher__body">
-                    <span className="suite-switcher__name">
-                      {vol.name} <ArrowUpRight size={13} />
-                    </span>
-                    <span className="suite-switcher__sub font-editorial">{vol.subtitle}</span>
-                  </div>
-                </a>
-              );
-            }
-
-            return (
-              <button
-                key={vol.id}
-                type="button"
-                className={`suite-switcher__item ${activeApp === vol.id ? 'is-active' : ''}`}
-                onClick={() => {
-                  onSelect(vol.id);
-                  onClose();
-                }}
-              >
-                <span className="suite-switcher__vol font-mono">{vol.volume}</span>
-                <div className="suite-switcher__body">
-                  <span className="suite-switcher__name">{vol.name}</span>
-                  <span className="suite-switcher__sub font-editorial">{vol.subtitle}</span>
-                </div>
-              </button>
-            );
-          })}
+          {ARCHIVAL_VOLUMES.map((vol) => (
+            <button
+              key={vol.id}
+              type="button"
+              className={`suite-switcher__item ${activeApp === vol.id ? 'is-active' : ''}`}
+              onClick={() => {
+                onSelect(vol.id);
+                onClose();
+              }}
+            >
+              <span className="suite-switcher__vol font-mono">{vol.volume}</span>
+              <div className="suite-switcher__body">
+                <span className="suite-switcher__name">{vol.name}</span>
+                <span className="suite-switcher__sub font-editorial">{vol.subtitle}</span>
+              </div>
+            </button>
+          ))}
         </div>
       </div>
     </div>

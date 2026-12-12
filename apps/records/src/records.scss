@@ -1,16 +1,16 @@
 .records-app {
-  --rec-bg: var(--bg-base, #fcfcfb);
-  --rec-surface: #ffffff;
-  --rec-ink: var(--text-charcoal, #1a1a1a);
+  --rec-bg: var(--white, #ffffff);
+  --rec-surface: var(--white, #ffffff);
+  --rec-ink: var(--text-black, #1a1a1a);
   --rec-muted: var(--text-medium-gray, #666666);
-  --rec-subtle: #999999;
+  --rec-subtle: var(--text-light-gray, #888888);
   --rec-cobalt: var(--accent-blue, #0047ab);
   --rec-cobalt-soft: rgba(0, 71, 171, 0.07);
-  --rec-border: rgba(0, 0, 0, 0.08);
+  --rec-border: var(--border-light, rgba(0, 0, 0, 0.08));
   --rec-border-strong: rgba(0, 0, 0, 0.16);
-  --rec-font-serif: var(--font-serif, 'Instrument Serif', Georgia, serif);
-  --rec-font-sans: var(--font-sans, 'Helvetica Neue', Helvetica, Arial, sans-serif);
-  --rec-font-mono: var(--font-mono, ui-monospace, 'SF Mono', Menlo, monospace);
+  --rec-font-serif: var(--font-editorial, 'Instrument Serif', Georgia, serif);
+  --rec-font-sans: var(--font-sans, 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif);
+  --rec-font-mono: var(--font-mono, 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace);
 
   min-height: 100vh;
   background: var(--rec-bg);
@@ -282,7 +282,7 @@
     }
 
     &--danger:hover {
-      color: #b42318;
+      color: var(--error-red, #ef4444);
     }
   }
 

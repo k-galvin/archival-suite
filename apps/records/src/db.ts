@@ -1,7 +1,6 @@
 import { getAuthSession, getSupabaseClient } from '@archival/supabase';
 import type { RecordEntry, RecordStatus } from './types';
 
-const OWNER_UUID = 'dcd2012e-9bf4-4ca0-a423-276b1ed656b6';
 const LS_KEY = 'archival_records_entries_v1';
 
 export function readRecordsLocal(): RecordEntry[] {
@@ -76,7 +75,7 @@ export async function upsertRecordCloud(entry: RecordEntry): Promise<boolean> {
   const now = new Date().toISOString();
   const { error } = await supabase.from('record_entries').upsert({
     id: entry.id,
-    user_id: session.user.id || OWNER_UUID,
+    user_id: session.user.id,
     title: entry.title.trim(),
     artist: entry.artist.trim(),
     release_year: entry.releaseYear,

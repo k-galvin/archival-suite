@@ -1,5 +1,5 @@
-import { parseRecipeFromTextFallback, parseWithGemini, extractTimerMinutes } from '../src/lib/parser';
-import type { Ingredient, InstructionStep } from '../src/types/recipe';
+import { parseRecipeFromTextFallback, parseWithGemini, extractTimerMinutes } from '../apps/recipes/src/lib/parser';
+import type { Ingredient, InstructionStep } from '../apps/recipes/src/types/recipe';
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {

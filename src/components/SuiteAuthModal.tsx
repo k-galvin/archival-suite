@@ -58,7 +58,7 @@ export const SuiteAuthModal: React.FC<SuiteAuthModalProps> = ({ isOpen, session,
               Signed in as <strong>{session.user.email}</strong>
             </p>
             <p className="suite-auth-modal__hint">
-              Your archive stays synced across Wardrobe, Beauty, Field Guide, Travel, Books, Cinema, and Recipes.
+              Your archive stays synced across Wardrobe, Beauty, Field Guide, Travel, Books, Cinema, Records, Recipes, and Wellness.
             </p>
             <button
               type="button"

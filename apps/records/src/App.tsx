@@ -141,7 +141,7 @@ export const RecordsApp: React.FC<RecordsAppProps> = ({ embedded = false }) => {
   };
 
   return (
-    <div className={`records-app ${embedded ? 'is-embedded' : ''}`}>
+    <div className="records-app">
       {/* Sticky Sub-Nav */}
       <header className="rec-nav">
         <div className="rec-nav__inner">
@@ -267,7 +267,7 @@ export const RecordsApp: React.FC<RecordsAppProps> = ({ embedded = false }) => {
             {filteredRecords.map((rec) => (
               <article
                 key={rec.id}
-                className={`rec-card ${rec.status === 'rotation' ? 'is-rotation' : ''}`}
+                className="rec-card"
                 onClick={() => setSelectedRecord(rec)}
                 role="button"
                 tabIndex={0}

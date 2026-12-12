@@ -1,4 +1,4 @@
-import { parseWithGemini, parseRecipeFromTextFallback } from '../src/lib/parser';
+import { parseWithGemini, parseRecipeFromTextFallback } from '../apps/recipes/src/lib/parser';
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {

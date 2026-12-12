@@ -26,5 +26,5 @@
       "@records/*": ["./apps/records/src/*"]
     }
   },
-  "include": ["src", "packages"]
+  "include": ["src", "packages", "api"]
 }
