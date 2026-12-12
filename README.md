@@ -19,7 +19,6 @@ Each app (`closet-app`, `beauty-app`, `field-guide`, `travel-app`, `books-app`, 
 - `packages/ui` (`@archival/ui`): Canonical Archival CSS tokens, typography, `<SuiteSpine />`, and `<SuiteSwitcher />`.
 - `packages/supabase` (`@archival/supabase`): Singleton Supabase client (`oaqzbymmhusbhvscfcrp`) and client-side image compression + Storage upload helper.
 - `supabase/`: Canonical database migrations, RLS policies, secondary indexes, and Edge Functions.
-- `archival-suite.code-workspace`: Multi-root Antigravity / VS Code workspace opening all Archival repos together.
 
 ## Local Development
 
