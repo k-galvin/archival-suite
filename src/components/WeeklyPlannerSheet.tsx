@@ -1,0 +1,540 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Session } from '@supabase/supabase-js';
+import {
+  ChevronLeft,
+  ChevronRight,
+  X,
+  Check,
+  RotateCcw,
+  Plus,
+} from 'lucide-react';
+import {
+  WEEK_DAYS,
+  WeekDayKey,
+  WeeklySheet,
+  createEmptyDays,
+  fetchWeeklySheetCloud,
+  formatIsoDate,
+  formatWeekRangeLabel,
+  getDateForDayOffset,
+  getMondayIso,
+  makeItemId,
+  readLocalWeeklySheet,
+  shiftWeekIso,
+  upsertWeeklySheetCloud,
+  writeLocalWeeklySheet,
+} from '../lib/weeklySheets';
+import './WeeklyPlannerSheet.scss';
+
+interface WeeklyPlannerSheetProps {
+  open: boolean;
+  session: Session | null;
+  onClose: () => void;
+  onOpenAuth: () => void;
+}
+
+export const WeeklyPlannerSheet: React.FC<WeeklyPlannerSheetProps> = ({
+  open,
+  session,
+  onClose,
+  onOpenAuth,
+}) => {
+  const todayIso = useMemo(() => formatIsoDate(new Date()), []);
+  const currentWeekStart = useMemo(() => getMondayIso(new Date()), []);
+
+  const [weekStart, setWeekStart] = useState<string>(currentWeekStart);
+  const [sheet, setSheet] = useState<WeeklySheet>(() => readLocalWeeklySheet(currentWeekStart));
+  const [drafts, setDrafts] = useState<Record<WeekDayKey, string>>({
+    mon: '',
+    tue: '',
+    wed: '',
+    thu: '',
+    fri: '',
+    sat: '',
+    sun: '',
+  });
+  const [syncState, setSyncState] = useState<'idle' | 'saving' | 'saved' | 'local'>('idle');
+  const [confirmClear, setConfirmClear] = useState(false);
+
+  const saveTimerRef = useRef<number | null>(null);
+  const latestSheetRef = useRef<WeeklySheet>(sheet);
+  latestSheetRef.current = sheet;
+
+  // Load week from local cache immediately, then hydrate from Supabase if newer
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+
+    const local = readLocalWeeklySheet(weekStart);
+    setSheet(local);
+    setConfirmClear(false);
+    setDrafts({ mon: '', tue: '', wed: '', thu: '', fri: '', sat: '', sun: '' });
+
+    if (!session) {
+      setSyncState('local');
+      return;
+    }
+
+    fetchWeeklySheetCloud(weekStart).then((remote) => {
+      if (cancelled) return;
+      if (remote) {
+        const localTime = Date.parse(local.updatedAt) || 0;
+        const remoteTime = Date.parse(remote.updatedAt) || 0;
+        if (remoteTime >= localTime) {
+          setSheet(remote);
+          writeLocalWeeklySheet(remote);
+        }
+        setSyncState('saved');
+      } else {
+        setSyncState('idle');
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, weekStart, session]);
+
+  // Escape to close
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
+  // Flush pending debounced save on unmount or week switch
+  useEffect(() => {
+    return () => {
+      if (saveTimerRef.current) {
+        window.clearTimeout(saveTimerRef.current);
+      }
+    };
+  }, []);
+
+  const persistSheet = useCallback(
+    (next: WeeklySheet) => {
+      setSheet(next);
+      writeLocalWeeklySheet(next);
+
+      if (!session) {
+        setSyncState('local');
+        return;
+      }
+
+      setSyncState('saving');
+      if (saveTimerRef.current) {
+        window.clearTimeout(saveTimerRef.current);
+      }
+      saveTimerRef.current = window.setTimeout(async () => {
+        const ok = await upsertWeeklySheetCloud(next);
+        setSyncState(ok ? 'saved' : 'local');
+      }, 450);
+    },
+    [session]
+  );
+
+  const mutateSheet = useCallback(
+    (updater: (prev: WeeklySheet) => WeeklySheet) => {
+      const next = updater(latestSheetRef.current);
+      persistSheet({
+        ...next,
+        updatedAt: new Date().toISOString(),
+      });
+    },
+    [persistSheet]
+  );
+
+  const handleAddItem = (dayKey: WeekDayKey) => {
+    const text = (drafts[dayKey] || '').trim();
+    if (!text) return;
+    mutateSheet((prev) => ({
+      ...prev,
+      days: {
+        ...prev.days,
+        [dayKey]: {
+          ...prev.days[dayKey],
+          items: [...prev.days[dayKey].items, { id: makeItemId(), text, done: false }],
+        },
+      },
+    }));
+    setDrafts((prev) => ({ ...prev, [dayKey]: '' }));
+  };
+
+  const handleToggleItemDone = (dayKey: WeekDayKey, itemId: string) => {
+    mutateSheet((prev) => ({
+      ...prev,
+      days: {
+        ...prev.days,
+        [dayKey]: {
+          ...prev.days[dayKey],
+          items: prev.days[dayKey].items.map((it) =>
+            it.id === itemId ? { ...it, done: !it.done } : it
+          ),
+        },
+      },
+    }));
+  };
+
+  const handleEditItemText = (dayKey: WeekDayKey, itemId: string, text: string) => {
+    mutateSheet((prev) => ({
+      ...prev,
+      days: {
+        ...prev.days,
+        [dayKey]: {
+          ...prev.days[dayKey],
+          items: prev.days[dayKey].items.map((it) =>
+            it.id === itemId ? { ...it, text } : it
+          ),
+        },
+      },
+    }));
+  };
+
+  const handleRemoveItem = (dayKey: WeekDayKey, itemId: string) => {
+    mutateSheet((prev) => ({
+      ...prev,
+      days: {
+        ...prev.days,
+        [dayKey]: {
+          ...prev.days[dayKey],
+          items: prev.days[dayKey].items.filter((it) => it.id !== itemId),
+        },
+      },
+    }));
+  };
+
+  const handleToggleCrossOffDay = (dayKey: WeekDayKey) => {
+    mutateSheet((prev) => ({
+      ...prev,
+      days: {
+        ...prev.days,
+        [dayKey]: {
+          ...prev.days[dayKey],
+          crossedOff: !prev.days[dayKey].crossedOff,
+        },
+      },
+    }));
+  };
+
+  const handleNotesChange = (value: string) => {
+    mutateSheet((prev) => ({
+      ...prev,
+      notes: value,
+    }));
+  };
+
+  const handleClearWeek = () => {
+    mutateSheet((prev) => ({
+      ...prev,
+      days: createEmptyDays(),
+      notes: '',
+    }));
+    setConfirmClear(false);
+  };
+
+  if (!open) return null;
+
+  const isCurrentWeek = weekStart === currentWeekStart;
+  const weekRangeLabel = formatWeekRangeLabel(weekStart);
+  const yearLabel = weekStart.slice(0, 4);
+  const crossedCount = WEEK_DAYS.filter((d) => sheet.days[d.key]?.crossedOff).length;
+  const hasAnyContent =
+    WEEK_DAYS.some(
+      (d) => (sheet.days[d.key]?.items.length || 0) > 0 || sheet.days[d.key]?.crossedOff
+    ) || Boolean(sheet.notes.trim());
+
+  return (
+    <div
+      className="weekly-sheet-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Weekly Desk Pad"
+      onClick={onClose}
+    >
+      <div className="weekly-sheet" onClick={(e) => e.stopPropagation()}>
+        {/* Watercolor wash header band */}
+        <header className="weekly-sheet__header">
+          <img
+            src="/home/week_wash.png"
+            alt=""
+            aria-hidden="true"
+            className="weekly-sheet__wash"
+            draggable={false}
+          />
+
+          <div className="weekly-sheet__header-inner">
+            <div className="weekly-sheet__title-group">
+              <div className="weekly-sheet__kicker font-mono">
+                <span>THIS WEEK</span>
+                <span className="weekly-sheet__kicker-sep">·</span>
+                <span>{yearLabel}</span>
+                {crossedCount > 0 && (
+                  <>
+                    <span className="weekly-sheet__kicker-sep">·</span>
+                    <span>{crossedCount}/7 PASSED</span>
+                  </>
+                )}
+              </div>
+
+              <div className="weekly-sheet__nav-row">
+                <button
+                  type="button"
+                  className="weekly-sheet__nav-btn"
+                  onClick={() => setWeekStart((w) => shiftWeekIso(w, -1))}
+                  aria-label="Previous week"
+                  title="Previous week"
+                >
+                  <ChevronLeft size={16} />
+                </button>
+
+                <h2 className="weekly-sheet__range font-editorial">{weekRangeLabel}</h2>
+
+                <button
+                  type="button"
+                  className="weekly-sheet__nav-btn"
+                  onClick={() => setWeekStart((w) => shiftWeekIso(w, 1))}
+                  aria-label="Next week"
+                  title="Next week"
+                >
+                  <ChevronRight size={16} />
+                </button>
+
+                {!isCurrentWeek && (
+                  <button
+                    type="button"
+                    className="weekly-sheet__today-pill font-mono"
+                    onClick={() => setWeekStart(currentWeekStart)}
+                  >
+                    TODAY
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="weekly-sheet__header-actions">
+              {hasAnyContent && !confirmClear && (
+                <button
+                  type="button"
+                  className="weekly-sheet__text-btn font-mono"
+                  onClick={() => setConfirmClear(true)}
+                  title="Clear this week's sheet"
+                >
+                  <RotateCcw size={12} />
+                  <span>CLEAR</span>
+                </button>
+              )}
+
+              {confirmClear && (
+                <div className="weekly-sheet__confirm-clear">
+                  <button
+                    type="button"
+                    className="weekly-sheet__confirm-yes font-mono"
+                    onClick={handleClearWeek}
+                  >
+                    CLEAR SHEET
+                  </button>
+                  <button
+                    type="button"
+                    className="weekly-sheet__text-btn font-mono"
+                    onClick={() => setConfirmClear(false)}
+                  >
+                    CANCEL
+                  </button>
+                </div>
+              )}
+
+              <button
+                type="button"
+                className="weekly-sheet__close"
+                onClick={onClose}
+                aria-label="Close weekly sheet"
+              >
+                <X size={16} />
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {/* Mon–Sun one-view stationery grid */}
+        <div className="weekly-sheet__grid">
+          {WEEK_DAYS.map(({ key, short, label, offset }) => {
+            const dateObj = getDateForDayOffset(weekStart, offset);
+            const dateIso = formatIsoDate(dateObj);
+            const dayNum = dateObj.getDate();
+            const isToday = dateIso === todayIso;
+            const isPast = dateIso < todayIso;
+            const dayData = sheet.days[key] || { items: [], crossedOff: false };
+            const isCrossed = dayData.crossedOff;
+
+            return (
+              <section
+                key={key}
+                className={`weekly-day ${isToday ? 'is-today' : ''} ${
+                  isPast ? 'is-past' : ''
+                } ${isCrossed ? 'is-crossed' : ''}`}
+                aria-label={label}
+              >
+                {/* Hand-drawn watercolor/ink diagonal stroke when day is crossed off */}
+                {isCrossed && (
+                  <svg
+                    className="weekly-day__strike-svg"
+                    viewBox="0 0 240 160"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M 14 142 C 74 106, 158 58, 226 18"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="3.2"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M 22 146 C 84 111, 162 64, 222 26"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.2"
+                      strokeLinecap="round"
+                      opacity="0.45"
+                    />
+                  </svg>
+                )}
+
+                <div className="weekly-day__head">
+                  <div className="weekly-day__label-wrap">
+                    <span className="weekly-day__short font-mono">{short}</span>
+                    <span className="weekly-day__num font-editorial">{dayNum}</span>
+                    {isToday && <span className="weekly-day__today-dot" title="Today" />}
+                  </div>
+
+                  <button
+                    type="button"
+                    className={`weekly-day__cross-btn font-mono ${isCrossed ? 'is-active' : ''}`}
+                    onClick={() => handleToggleCrossOffDay(key)}
+                    title={isCrossed ? 'Uncross day' : 'Cross off passed day'}
+                    aria-pressed={isCrossed}
+                  >
+                    {isCrossed ? (
+                      <>
+                        <Check size={11} />
+                        <span>DONE</span>
+                      </>
+                    ) : (
+                      <span>{isPast ? 'CROSS OFF' : '✓'}</span>
+                    )}
+                  </button>
+                </div>
+
+                <ul className="weekly-day__items">
+                  {dayData.items.map((item) => (
+                    <li
+                      key={item.id}
+                      className={`weekly-day__item ${item.done ? 'is-done' : ''}`}
+                    >
+                      <button
+                        type="button"
+                        className="weekly-day__bullet"
+                        onClick={() => handleToggleItemDone(key, item.id)}
+                        aria-label={item.done ? 'Mark undone' : 'Mark done'}
+                      >
+                        <span className="weekly-day__bullet-dot" />
+                      </button>
+
+                      <input
+                        type="text"
+                        className="weekly-day__item-input"
+                        value={item.text}
+                        onChange={(e) => handleEditItemText(key, item.id, e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Backspace' && item.text === '') {
+                            e.preventDefault();
+                            handleRemoveItem(key, item.id);
+                          }
+                        }}
+                        aria-label={`Edit item on ${label}`}
+                      />
+
+                      <button
+                        type="button"
+                        className="weekly-day__remove"
+                        onClick={() => handleRemoveItem(key, item.id)}
+                        aria-label="Remove item"
+                        tabIndex={-1}
+                      >
+                        <X size={11} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="weekly-day__add-row">
+                  <Plus size={11} className="weekly-day__add-icon" />
+                  <input
+                    type="text"
+                    className="weekly-day__add-input"
+                    placeholder="Add plan..."
+                    value={drafts[key]}
+                    onChange={(e) =>
+                      setDrafts((prev) => ({ ...prev, [key]: e.target.value }))
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddItem(key);
+                      }
+                    }}
+                    onBlur={() => {
+                      if (drafts[key].trim()) handleAddItem(key);
+                    }}
+                    aria-label={`Add plan for ${label}`}
+                  />
+                </div>
+              </section>
+            );
+          })}
+
+          {/* 8th slot in the 4x2 grid: loose "Notes / Sometime This Week" pad */}
+          <section className="weekly-day weekly-day--notes" aria-label="Weekly Notes">
+            <div className="weekly-day__head">
+              <div className="weekly-day__label-wrap">
+                <span className="weekly-day__short font-mono">NOTES</span>
+                <span className="weekly-day__notes-sub font-editorial">sometime this week</span>
+              </div>
+            </div>
+
+            <textarea
+              className="weekly-day__notes-input"
+              placeholder="Errands, ideas, things to remember..."
+              value={sheet.notes}
+              onChange={(e) => handleNotesChange(e.target.value)}
+              rows={5}
+            />
+          </section>
+        </div>
+
+        <footer className="weekly-sheet__footer font-mono">
+          <span className="weekly-sheet__hint">
+            Tap any day&apos;s checkmark to cross it off as the week passes
+          </span>
+
+          {session ? (
+            <span className="weekly-sheet__sync">
+              {syncState === 'saving' ? 'SAVING…' : 'SYNCED'}
+            </span>
+          ) : (
+            <button
+              type="button"
+              className="weekly-sheet__sync-btn font-mono"
+              onClick={onOpenAuth}
+            >
+              LOCAL ONLY · SIGN IN TO SYNC
+            </button>
+          )}
+        </footer>
+      </div>
+    </div>
+  );
+};

@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
-import { Lock, CheckCircle2, ArrowUpRight } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Lock, CheckCircle2, ArrowUpRight, Calendar } from 'lucide-react';
 import { Session } from '@supabase/supabase-js';
 import { ARCHIVAL_VOLUMES, SuiteAppId } from '@archival/ui';
+import { formatWeekRangeLabel, getMondayIso } from '../lib/weeklySheets';
+import { WeeklyPlannerSheet } from './WeeklyPlannerSheet';
 import './SuiteHomeView.scss';
 
 const MOBILE_VOLUMES = ARCHIVAL_VOLUMES.map((v) => ({
@@ -14,14 +16,21 @@ interface SuiteHomeViewProps {
   session: Session | null;
   onSelectApp: (app: SuiteAppId) => void;
   onOpenAuth: () => void;
+  weeklyOpen: boolean;
+  onOpenWeekly: () => void;
+  onCloseWeekly: () => void;
 }
 
 export const SuiteHomeView: React.FC<SuiteHomeViewProps> = ({
   session,
   onSelectApp,
   onOpenAuth,
+  weeklyOpen,
+  onOpenWeekly,
+  onCloseWeekly,
 }) => {
   const [hoveredSection, setHoveredSection] = useState<string | null>(null);
+  const currentWeekRange = useMemo(() => formatWeekRangeLabel(getMondayIso(new Date())), []);
 
   return (
     <div className="suite-home-flatlay">
@@ -45,6 +54,21 @@ export const SuiteHomeView: React.FC<SuiteHomeViewProps> = ({
       </div>
 
       <nav className="suite-home-flatlay__mobile-index" aria-label="Archival Volumes">
+        <button
+          type="button"
+          className="suite-home-flatlay__mobile-week-pill"
+          onClick={onOpenWeekly}
+        >
+          <span className="suite-home-flatlay__mobile-week-left">
+            <Calendar size={13} />
+            <span className="font-mono">THIS WEEK</span>
+          </span>
+          <span className="suite-home-flatlay__mobile-week-range font-editorial">
+            {currentWeekRange}
+          </span>
+          <ArrowUpRight size={14} className="suite-home-flatlay__mobile-week-arrow" />
+        </button>
+
         {MOBILE_VOLUMES.map((item) => (
           <button
             key={item.id}
@@ -66,6 +90,19 @@ export const SuiteHomeView: React.FC<SuiteHomeViewProps> = ({
           alt="Paloma Wool Celia Bag"
           draggable={false}
         />
+
+        <button
+          type="button"
+          className="spill-item item-planner"
+          onClick={onOpenWeekly}
+          onMouseEnter={() => setHoveredSection('This Week')}
+          onMouseLeave={() => setHoveredSection(null)}
+          onFocus={() => setHoveredSection('This Week')}
+          onBlur={() => setHoveredSection(null)}
+          aria-label="Open This Week Planner"
+        >
+          <img src="/home/planner.png" alt="Important Flowers 2027 weekly planner" draggable={false} />
+        </button>
 
         <button
           type="button"
@@ -192,6 +229,13 @@ export const SuiteHomeView: React.FC<SuiteHomeViewProps> = ({
           <img src="/home/headphones.png" alt="Wired earbuds" draggable={false} />
         </button>
       </div>
+
+      <WeeklyPlannerSheet
+        open={weeklyOpen}
+        session={session}
+        onClose={onCloseWeekly}
+        onOpenAuth={onOpenAuth}
+      />
     </div>
   );
 };

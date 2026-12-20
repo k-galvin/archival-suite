@@ -42,6 +42,7 @@ const RecordsApp = lazy(() =>
 
 const PATH_TO_APP: Record<string, SuiteAppId> = {
   '/': 'home',
+  '/week': 'home',
   '/wardrobe': 'wardrobe',
   '/closet': 'wardrobe',
   '/guide': 'guide',
@@ -81,8 +82,14 @@ const getAppFromLocation = (): SuiteAppId => {
   return PATH_TO_APP[cleanPath] || 'home';
 };
 
+const isWeekRoute = (): boolean => {
+  const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
+  return cleanPath === '/week';
+};
+
 export const App: React.FC = () => {
   const [activeApp, setActiveApp] = useState<SuiteAppId>(getAppFromLocation);
+  const [weeklyOpen, setWeeklyOpen] = useState<boolean>(isWeekRoute);
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
@@ -103,10 +110,28 @@ export const App: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const onPopState = () => setActiveApp(getAppFromLocation());
+    const onPopState = () => {
+      setActiveApp(getAppFromLocation());
+      setWeeklyOpen(isWeekRoute());
+    };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
+
+  const openWeeklySheet = () => {
+    setActiveApp('home');
+    setWeeklyOpen(true);
+    if (window.location.pathname !== '/week') {
+      window.history.pushState({}, '', '/week');
+    }
+  };
+
+  const closeWeeklySheet = () => {
+    setWeeklyOpen(false);
+    if (window.location.pathname === '/week') {
+      window.history.pushState({}, '', '/');
+    }
+  };
 
   const navigateToApp = (app: SuiteAppId) => {
     const nextPath = APP_TO_PATH[app] || '/';
@@ -114,6 +139,7 @@ export const App: React.FC = () => {
       window.history.pushState({}, '', nextPath);
     }
     setActiveApp(app);
+    setWeeklyOpen(false);
     window.scrollTo(0, 0);
   };
 
@@ -184,6 +210,9 @@ export const App: React.FC = () => {
               session={session}
               onSelectApp={navigateToApp}
               onOpenAuth={() => setAuthModalOpen(true)}
+              weeklyOpen={weeklyOpen}
+              onOpenWeekly={openWeeklySheet}
+              onCloseWeekly={closeWeeklySheet}
             />
           )}
           {activeApp === 'wardrobe' && <ClosetApp embedded />}
