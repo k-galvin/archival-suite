@@ -75,9 +75,9 @@ export const ARCHIVAL_VOLUMES: SuiteVolume[] = [
   {
     id: 'recipes',
     volume: 'VOL. 08',
-    name: 'Recipes',
-    subtitle: 'Culinary & Kitchen Index',
-    path: '/recipes',
+    name: 'Kitchen',
+    subtitle: 'Fridge, Meal Plan & Recipes',
+    path: '/kitchen',
   },
   {
     id: 'rituals',
