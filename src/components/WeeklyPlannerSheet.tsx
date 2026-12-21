@@ -7,6 +7,7 @@ import {
   Check,
   RotateCcw,
   Plus,
+  GripVertical,
 } from 'lucide-react';
 import {
   WEEK_DAYS,
@@ -55,6 +56,12 @@ export const WeeklyPlannerSheet: React.FC<WeeklyPlannerSheetProps> = ({
   });
   const [syncState, setSyncState] = useState<'idle' | 'saving' | 'saved' | 'local'>('idle');
   const [confirmClear, setConfirmClear] = useState(false);
+  const [dragArmedId, setDragArmedId] = useState<string | null>(null);
+  const [dragging, setDragging] = useState<{ dayKey: WeekDayKey; itemId: string } | null>(null);
+  const [dropTarget, setDropTarget] = useState<{
+    dayKey: WeekDayKey;
+    index: number;
+  } | null>(null);
 
   const saveTimerRef = useRef<number | null>(null);
   const latestSheetRef = useRef<WeeklySheet>(sheet);
@@ -204,6 +211,117 @@ export const WeeklyPlannerSheet: React.FC<WeeklyPlannerSheetProps> = ({
         },
       },
     }));
+  };
+
+  const handleMoveItem = useCallback(
+    (sourceDay: WeekDayKey, itemId: string, targetDay: WeekDayKey, targetIndex: number) => {
+      mutateSheet((prev) => {
+        const sourceItems = [...prev.days[sourceDay].items];
+        const fromIndex = sourceItems.findIndex((it) => it.id === itemId);
+        if (fromIndex === -1) return prev;
+
+        const [moved] = sourceItems.splice(fromIndex, 1);
+
+        if (sourceDay === targetDay) {
+          const adjustedIndex = fromIndex < targetIndex ? targetIndex - 1 : targetIndex;
+          const clamped = Math.max(0, Math.min(adjustedIndex, sourceItems.length));
+          if (clamped === fromIndex) return prev;
+          sourceItems.splice(clamped, 0, moved);
+          return {
+            ...prev,
+            days: {
+              ...prev.days,
+              [sourceDay]: {
+                ...prev.days[sourceDay],
+                items: sourceItems,
+              },
+            },
+          };
+        }
+
+        const targetItems = [...prev.days[targetDay].items];
+        const clamped = Math.max(0, Math.min(targetIndex, targetItems.length));
+        targetItems.splice(clamped, 0, moved);
+
+        return {
+          ...prev,
+          days: {
+            ...prev.days,
+            [sourceDay]: {
+              ...prev.days[sourceDay],
+              items: sourceItems,
+            },
+            [targetDay]: {
+              ...prev.days[targetDay],
+              items: targetItems,
+            },
+          },
+        };
+      });
+    },
+    [mutateSheet]
+  );
+
+  const handleDragStart = (
+    e: React.DragEvent<HTMLLIElement>,
+    dayKey: WeekDayKey,
+    itemId: string
+  ) => {
+    setDragging({ dayKey, itemId });
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', JSON.stringify({ dayKey, itemId }));
+  };
+
+  const handleItemDragOver = (
+    e: React.DragEvent<HTMLLIElement>,
+    dayKey: WeekDayKey,
+    index: number
+  ) => {
+    if (!dragging) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.dataTransfer.dropEffect = 'move';
+    const rect = e.currentTarget.getBoundingClientRect();
+    const isAfter = e.clientY > rect.top + rect.height / 2;
+    const nextIndex = isAfter ? index + 1 : index;
+    setDropTarget((prev) =>
+      prev && prev.dayKey === dayKey && prev.index === nextIndex
+        ? prev
+        : { dayKey, index: nextIndex }
+    );
+  };
+
+  const handleDayDragOver = (
+    e: React.DragEvent<HTMLElement>,
+    dayKey: WeekDayKey,
+    itemCount: number
+  ) => {
+    if (!dragging) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    setDropTarget((prev) =>
+      prev && prev.dayKey === dayKey && prev.index === itemCount
+        ? prev
+        : { dayKey, index: itemCount }
+    );
+  };
+
+  const handleDropOnDay = (e: React.DragEvent<HTMLElement>, fallbackDay: WeekDayKey) => {
+    e.preventDefault();
+    if (!dragging) return;
+    const targetDay = dropTarget?.dayKey ?? fallbackDay;
+    const targetIndex =
+      dropTarget?.index ?? latestSheetRef.current.days[targetDay].items.length;
+    handleMoveItem(dragging.dayKey, dragging.itemId, targetDay, targetIndex);
+    setDragging(null);
+    setDropTarget(null);
+    setDragArmedId(null);
+  };
+
+  const handleDragEnd = () => {
+    setDragging(null);
+    setDropTarget(null);
+    setDragArmedId(null);
   };
 
   const handleToggleCrossOffDay = (dayKey: WeekDayKey) => {
@@ -374,8 +492,12 @@ export const WeeklyPlannerSheet: React.FC<WeeklyPlannerSheetProps> = ({
                 key={key}
                 className={`weekly-day ${isToday ? 'is-today' : ''} ${
                   isPast ? 'is-past' : ''
-                } ${isCrossed ? 'is-crossed' : ''}`}
+                } ${isCrossed ? 'is-crossed' : ''} ${
+                  dropTarget?.dayKey === key ? 'is-drop-day' : ''
+                }`}
                 aria-label={label}
+                onDragOver={(e) => handleDayDragOver(e, key, dayData.items.length)}
+                onDrop={(e) => handleDropOnDay(e, key)}
               >
                 {/* Hand-drawn watercolor/ink diagonal stroke when day is crossed off */}
                 {isCrossed && (
@@ -429,45 +551,97 @@ export const WeeklyPlannerSheet: React.FC<WeeklyPlannerSheetProps> = ({
                 </div>
 
                 <ul className="weekly-day__items">
-                  {dayData.items.map((item) => (
-                    <li
-                      key={item.id}
-                      className={`weekly-day__item ${item.done ? 'is-done' : ''}`}
-                    >
-                      <button
-                        type="button"
-                        className="weekly-day__bullet"
-                        onClick={() => handleToggleItemDone(key, item.id)}
-                        aria-label={item.done ? 'Mark undone' : 'Mark done'}
-                      >
-                        <span className="weekly-day__bullet-dot" />
-                      </button>
+                  {dayData.items.map((item, idx) => {
+                    const isDraggingItem = dragging?.itemId === item.id;
+                    const showDropBefore =
+                      dropTarget?.dayKey === key && dropTarget.index === idx;
+                    const showDropAfter =
+                      dropTarget?.dayKey === key &&
+                      idx === dayData.items.length - 1 &&
+                      dropTarget.index === dayData.items.length;
 
-                      <input
-                        type="text"
-                        className="weekly-day__item-input"
-                        value={item.text}
-                        onChange={(e) => handleEditItemText(key, item.id, e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Backspace' && item.text === '') {
-                            e.preventDefault();
-                            handleRemoveItem(key, item.id);
-                          }
-                        }}
-                        aria-label={`Edit item on ${label}`}
-                      />
-
-                      <button
-                        type="button"
-                        className="weekly-day__remove"
-                        onClick={() => handleRemoveItem(key, item.id)}
-                        aria-label="Remove item"
-                        tabIndex={-1}
+                    return (
+                      <li
+                        key={item.id}
+                        draggable={dragArmedId === item.id}
+                        onDragStart={(e) => handleDragStart(e, key, item.id)}
+                        onDragOver={(e) => handleItemDragOver(e, key, idx)}
+                        onDrop={(e) => handleDropOnDay(e, key)}
+                        onDragEnd={handleDragEnd}
+                        className={`weekly-day__item ${item.done ? 'is-done' : ''} ${
+                          isDraggingItem ? 'is-dragging' : ''
+                        } ${showDropBefore ? 'is-drop-before' : ''} ${
+                          showDropAfter ? 'is-drop-after' : ''
+                        }`}
                       >
-                        <X size={11} />
-                      </button>
-                    </li>
-                  ))}
+                        <button
+                          type="button"
+                          className="weekly-day__drag-handle"
+                          onMouseDown={() => setDragArmedId(item.id)}
+                          onMouseUp={() => setDragArmedId(null)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'ArrowUp' && idx > 0) {
+                              e.preventDefault();
+                              handleMoveItem(key, item.id, key, idx - 1);
+                            } else if (
+                              e.key === 'ArrowDown' &&
+                              idx < dayData.items.length - 1
+                            ) {
+                              e.preventDefault();
+                              handleMoveItem(key, item.id, key, idx + 2);
+                            }
+                          }}
+                          aria-label={`Reorder "${item.text || 'item'}" (drag or press arrow keys)`}
+                          title="Drag to reorder or move to another day"
+                        >
+                          <GripVertical size={11} />
+                        </button>
+
+                        <button
+                          type="button"
+                          className="weekly-day__bullet"
+                          onClick={() => handleToggleItemDone(key, item.id)}
+                          aria-label={item.done ? 'Mark undone' : 'Mark done'}
+                        >
+                          <span className="weekly-day__bullet-dot" />
+                        </button>
+
+                        <input
+                          type="text"
+                          className="weekly-day__item-input"
+                          value={item.text}
+                          onChange={(e) => handleEditItemText(key, item.id, e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Backspace' && item.text === '') {
+                              e.preventDefault();
+                              handleRemoveItem(key, item.id);
+                            } else if (e.altKey && e.key === 'ArrowUp' && idx > 0) {
+                              e.preventDefault();
+                              handleMoveItem(key, item.id, key, idx - 1);
+                            } else if (
+                              e.altKey &&
+                              e.key === 'ArrowDown' &&
+                              idx < dayData.items.length - 1
+                            ) {
+                              e.preventDefault();
+                              handleMoveItem(key, item.id, key, idx + 2);
+                            }
+                          }}
+                          aria-label={`Edit item on ${label}`}
+                        />
+
+                        <button
+                          type="button"
+                          className="weekly-day__remove"
+                          onClick={() => handleRemoveItem(key, item.id)}
+                          aria-label="Remove item"
+                          tabIndex={-1}
+                        >
+                          <X size={11} />
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
 
                 <div className="weekly-day__add-row">
@@ -517,7 +691,7 @@ export const WeeklyPlannerSheet: React.FC<WeeklyPlannerSheetProps> = ({
 
         <footer className="weekly-sheet__footer font-mono">
           <span className="weekly-sheet__hint">
-            Tap any day&apos;s checkmark to cross it off as the week passes
+            Drag handles to reorder or move between days · Tap ✓ to cross off a day
           </span>
 
           {session ? (

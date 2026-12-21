@@ -320,6 +320,10 @@
   &--notes {
     background: rgba(248, 246, 240, 0.55);
   }
+
+  &.is-drop-day {
+    background: rgba(0, 71, 171, 0.035);
+  }
 }
 
 .weekly-day__strike-svg {
@@ -415,13 +419,46 @@
 }
 
 .weekly-day__item {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
   min-height: 24px;
+  transition: opacity 0.15s ease;
 
   &:hover .weekly-day__remove {
     opacity: 0.65;
+  }
+
+  &:hover .weekly-day__drag-handle,
+  &:focus-within .weekly-day__drag-handle {
+    opacity: 0.55;
+  }
+
+  &.is-dragging {
+    opacity: 0.35;
+  }
+
+  &.is-drop-before::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -3px;
+    height: 2px;
+    background: var(--accent-blue, #0047ab);
+    pointer-events: none;
+  }
+
+  &.is-drop-after::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -3px;
+    height: 2px;
+    background: var(--accent-blue, #0047ab);
+    pointer-events: none;
   }
 
   &.is-done {
@@ -434,6 +471,38 @@
       text-decoration: line-through;
       color: var(--text-light-gray, #888888);
     }
+  }
+}
+
+.weekly-day__drag-handle {
+  width: 14px;
+  height: 18px;
+  margin-left: -4px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-light-gray, #888888);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  opacity: 0;
+  transition: opacity 0.15s ease, color 0.15s ease;
+  flex-shrink: 0;
+
+  &:hover,
+  &:focus-visible {
+    opacity: 1 !important;
+    color: var(--accent-blue, #0047ab);
+    outline: none;
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  @media (max-width: 640px) {
+    opacity: 0.35;
   }
 }
 
