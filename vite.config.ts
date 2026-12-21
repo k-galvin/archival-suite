@@ -1,14 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
-import fs from 'node:fs';
 import path from 'node:path';
 
-const resolveAppSrc = (submoduleName: string, siblingName: string) => {
-  const subPath = path.resolve(__dirname, 'apps', submoduleName, 'src');
-  if (fs.existsSync(subPath)) return subPath;
-  return path.resolve(__dirname, '..', siblingName, 'src');
-};
+const appSrc = (name: string) => path.resolve(__dirname, 'apps', name, 'src');
 
 export default defineConfig({
   plugins: [
@@ -49,21 +44,16 @@ export default defineConfig({
     alias: {
       '@archival/ui': path.resolve(__dirname, 'packages/ui/src/index.ts'),
       '@archival/supabase': path.resolve(__dirname, 'packages/supabase/src/index.ts'),
-      '@travel': resolveAppSrc('travel', 'travel-app'),
-      '@closet': resolveAppSrc('closet', 'closet-app'),
-      '@field-guide': resolveAppSrc('field-guide', 'field-guide'),
-      '@recipes': resolveAppSrc('recipes', 'recipe-app'),
-      '@beauty': resolveAppSrc('beauty', 'beauty-app'),
-      '@cinema': resolveAppSrc('cinema', 'cinema-app'),
-      '@books': resolveAppSrc('books', 'books-app'),
-      '@rituals': path.resolve(__dirname, 'apps/rituals/src'),
-      '@records': path.resolve(__dirname, 'apps/records/src'),
+      '@travel': appSrc('travel'),
+      '@closet': appSrc('closet'),
+      '@field-guide': appSrc('field-guide'),
+      '@recipes': appSrc('recipes'),
+      '@beauty': appSrc('beauty'),
+      '@cinema': appSrc('cinema'),
+      '@books': appSrc('books'),
+      '@rituals': appSrc('rituals'),
+      '@records': appSrc('records'),
     },
     dedupe: ['react', 'react-dom', '@supabase/supabase-js', 'leaflet', 'lucide-react', 'idb'],
-  },
-  server: {
-    fs: {
-      allow: [path.resolve(__dirname, '..')],
-    },
   },
 });
