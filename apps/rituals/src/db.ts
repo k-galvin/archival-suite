@@ -3,9 +3,12 @@ import type {
   DayKey,
   JoyEnergy,
   MovementEnergy,
+  PracticeDomain,
+  PracticeMilestone,
   ProtocolStep,
   RitualJoy,
   RitualMovement,
+  RitualPractice,
   RitualProtocol,
   WeekDayPlan,
 } from './types';
@@ -22,6 +25,7 @@ const LS_KEYS = {
   joys: 'archival_rituals_joys_v1',
   week: 'archival_rituals_week_v1',
   checked: 'archival_rituals_checked_v1',
+  practices: 'archival_rituals_practices_v1',
 };
 
 export function readLocal<T>(key: keyof typeof LS_KEYS, fallback: T): T {
@@ -270,5 +274,77 @@ export async function upsertWeekDayCloud(day: WeekDayPlan): Promise<boolean> {
     after_work: day.afterWork,
     updated_at: now,
   });
+  return !error;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function mapPracticeRow(r: Record<string, any>): RitualPractice {
+  const domain: PracticeDomain = r.domain === 'skill' ? 'skill' : 'movement';
+  const rawMilestones = Array.isArray(r.milestones) ? r.milestones : [];
+  const milestones: PracticeMilestone[] = rawMilestones
+    .filter((m: unknown) => Boolean(m && typeof m === 'object'))
+    .map((m: Record<string, unknown>, idx: number) => ({
+      id: String(m.id || `ms-${idx}`),
+      date: String(m.date || ''),
+      text: String(m.text || ''),
+    }))
+    .filter((m: PracticeMilestone) => Boolean(m.text.trim()));
+
+  return {
+    id: String(r.id),
+    title: String(r.title || 'Untitled Practice'),
+    domain,
+    currentStage: String(r.current_stage || ''),
+    nextStep: String(r.next_step || ''),
+    notes: String(r.notes || ''),
+    milestones,
+    sortOrder: Number(r.sort_order ?? 0),
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+  };
+}
+
+export async function fetchPracticesCloud(): Promise<RitualPractice[] | null> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return null;
+  const session = await getAuthSession();
+  if (!session?.user) return null;
+
+  const { data, error } = await supabase
+    .from('ritual_practices')
+    .select('*')
+    .order('sort_order', { ascending: true });
+
+  if (error || !data) return null;
+  if (data.length === 0) return null;
+  return data.map(mapPracticeRow);
+}
+
+export async function upsertPracticeCloud(p: RitualPractice): Promise<boolean> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return false;
+  const session = await getAuthSession();
+  if (!session?.user) return false;
+  const { error } = await supabase.from('ritual_practices').upsert({
+    id: p.id,
+    user_id: session.user.id,
+    title: p.title.trim(),
+    domain: p.domain,
+    current_stage: p.currentStage.trim(),
+    next_step: p.nextStep.trim(),
+    notes: p.notes.trim(),
+    milestones: p.milestones,
+    sort_order: p.sortOrder,
+    updated_at: new Date().toISOString(),
+  });
+  return !error;
+}
+
+export async function deletePracticeCloud(id: string): Promise<boolean> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return false;
+  const session = await getAuthSession();
+  if (!session?.user) return false;
+  const { error } = await supabase.from('ritual_practices').delete().eq('id', id);
   return !error;
 }

@@ -155,3 +155,87 @@ export const JOY_ENERGY_LABELS: Record<JoyEnergy, string> = {
   gentle: 'Gentle',
   energizing: 'Energizing',
 };
+
+export type PracticeDomain = 'movement' | 'skill';
+
+export interface PracticeMilestone {
+  id: string;
+  date: string; // YYYY-MM-DD
+  text: string;
+}
+
+export interface RitualPractice {
+  id: string;
+  title: string;
+  domain: PracticeDomain;
+  currentStage: string;
+  nextStep: string;
+  notes: string;
+  milestones: PracticeMilestone[];
+  sortOrder: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export const SEED_PRACTICES: RitualPractice[] = [
+  {
+    id: 'prac-pushups',
+    title: 'Push-Ups',
+    domain: 'movement',
+    currentStage: 'Building up to full reps',
+    nextStep: 'Do 2–3 quick sets after a walk or before showering',
+    notes: 'Focus on clean form & scapular stability.',
+    milestones: [],
+    sortOrder: 0,
+  },
+  {
+    id: 'prac-running',
+    title: 'Running',
+    domain: 'movement',
+    currentStage: 'Getting back into it for endorphins & community',
+    nextStep: 'Try a local run club or an easy coastal jog this weekend',
+    notes: 'Treadmill after work on weekdays; outdoors in daylight on weekends.',
+    milestones: [],
+    sortOrder: 1,
+  },
+  {
+    id: 'prac-yoga',
+    title: 'Yoga Practice',
+    domain: 'movement',
+    currentStage: 'Building strength & flexibility gradually',
+    nextStep: 'Schedule 1 class or 20-min flow this week',
+    notes: 'Pair with Pilates for fun and thoracic/hip opening.',
+    milestones: [],
+    sortOrder: 2,
+  },
+  {
+    id: 'prac-surfing',
+    title: 'Surfing',
+    domain: 'skill',
+    currentStage: 'Keep learning & getting comfortable in the water',
+    nextStep: 'Consider booking another lesson',
+    notes: '',
+    milestones: [],
+    sortOrder: 3,
+  },
+  {
+    id: 'prac-ceramics',
+    title: 'Ceramics',
+    domain: 'skill',
+    currentStage: 'Ready to get back to the wheel',
+    nextStep: 'Sign up for another class or look into a studio membership',
+    notes: '',
+    milestones: [],
+    sortOrder: 4,
+  },
+  {
+    id: 'prac-french',
+    title: 'French',
+    domain: 'skill',
+    currentStage: 'Dipping toes in — low commitment basics',
+    nextStep: 'Pick a beginner audio lesson or 10-min morning routine',
+    notes: 'Keep it light and fun.',
+    milestones: [],
+    sortOrder: 5,
+  },
+];

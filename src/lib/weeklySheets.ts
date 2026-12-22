@@ -20,6 +20,31 @@ export interface WeeklySheet {
   updatedAt: string;
 }
 
+export interface RhythmStamp {
+  id: string;
+  label: string;
+  category: 'movement' | 'peace' | 'skills' | 'life';
+  sortOrder: number;
+}
+
+export const DEFAULT_RHYTHM_STAMPS: RhythmStamp[] = [
+  { id: 'stamp-coastal-walk', label: 'Coastal solo walk', category: 'movement', sortOrder: 0 },
+  { id: 'stamp-treadmill', label: 'Treadmill walk', category: 'movement', sortOrder: 1 },
+  { id: 'stamp-run', label: 'Run', category: 'movement', sortOrder: 2 },
+  { id: 'stamp-yoga', label: 'Yoga practice', category: 'movement', sortOrder: 3 },
+  { id: 'stamp-pilates', label: 'Pilates', category: 'movement', sortOrder: 4 },
+  { id: 'stamp-pushups', label: 'Push-ups', category: 'movement', sortOrder: 5 },
+  { id: 'stamp-grocery-walk', label: 'Walk for groceries', category: 'movement', sortOrder: 6 },
+  { id: 'stamp-unplug', label: 'Unplug before bed', category: 'peace', sortOrder: 7 },
+  { id: 'stamp-photo', label: 'Take a photo today', category: 'life', sortOrder: 8 },
+  { id: 'stamp-surf', label: 'Surf session', category: 'skills', sortOrder: 9 },
+  { id: 'stamp-ceramics', label: 'Ceramics', category: 'skills', sortOrder: 10 },
+  { id: 'stamp-french', label: 'French basics', category: 'skills', sortOrder: 11 },
+  { id: 'stamp-solo-date', label: 'Monthly journaling solo date', category: 'peace', sortOrder: 12 },
+];
+
+const STAMPS_STORAGE_KEY = 'archival_weekly_rhythm_stamps_v1';
+
 export const WEEK_DAYS: { key: WeekDayKey; short: string; label: string; offset: number }[] = [
   { key: 'mon', short: 'MON', label: 'Monday', offset: 0 },
   { key: 'tue', short: 'TUE', label: 'Tuesday', offset: 1 },
@@ -188,5 +213,68 @@ export async function upsertWeeklySheetCloud(sheet: WeeklySheet): Promise<boolea
     { onConflict: 'week_start' }
   );
 
+  return !error;
+}
+
+export function readLocalRhythmStamps(): RhythmStamp[] {
+  try {
+    const raw = localStorage.getItem(STAMPS_STORAGE_KEY);
+    if (!raw) return DEFAULT_RHYTHM_STAMPS;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || parsed.length === 0) return DEFAULT_RHYTHM_STAMPS;
+    return parsed as RhythmStamp[];
+  } catch {
+    return DEFAULT_RHYTHM_STAMPS;
+  }
+}
+
+export function writeLocalRhythmStamps(stamps: RhythmStamp[]): void {
+  try {
+    localStorage.setItem(STAMPS_STORAGE_KEY, JSON.stringify(stamps));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export async function fetchRhythmStampsCloud(): Promise<RhythmStamp[] | null> {
+  const client = await getAuthenticatedClient();
+  if (!client) return null;
+
+  const { data, error } = await client
+    .from('weekly_rhythm_stamps')
+    .select('id, label, category, sort_order')
+    .order('sort_order', { ascending: true });
+
+  if (error || !data) return null;
+  if (data.length === 0) return null;
+
+  return data.map((row) => ({
+    id: String(row.id),
+    label: String(row.label),
+    category:
+      row.category === 'peace' || row.category === 'skills' || row.category === 'life'
+        ? row.category
+        : 'movement',
+    sortOrder: Number(row.sort_order ?? 0),
+  }));
+}
+
+export async function upsertRhythmStampCloud(stamp: RhythmStamp): Promise<boolean> {
+  const client = await getAuthenticatedClient();
+  if (!client) return false;
+  const { error } = await client.from('weekly_rhythm_stamps').upsert({
+    id: stamp.id,
+    label: stamp.label.trim(),
+    category: stamp.category,
+    sort_order: stamp.sortOrder,
+    updated_at: new Date().toISOString(),
+  });
+  return !error;
+}
+
+export async function deleteRhythmStampCloud(id: string): Promise<boolean> {
+  const client = await getAuthenticatedClient();
+  if (!client) return false;
+  const { error } = await client.from('weekly_rhythm_stamps').delete().eq('id', id);
   return !error;
 }

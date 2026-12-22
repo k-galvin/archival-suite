@@ -1457,3 +1457,230 @@
     flex-wrap: wrap;
   }
 }
+
+/* ── Practices & Skills Tab ─────────────────────────────────────────────────── */
+.rit-practices {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.rit-practices__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.rit-practices__title {
+  margin: 4px 0 6px;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 1.05;
+  color: #1a1a1a;
+}
+
+.rit-practices__sub {
+  margin: 0;
+  font-size: 13px;
+  color: #666666;
+}
+
+.rit-practices__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 18px;
+}
+
+.rit-practice-card {
+  border: 1px solid rgba(0, 0, 0, 0.09);
+  background: #ffffff;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rit-practice-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rit-practice-badge {
+  display: inline-block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  padding: 2px 6px;
+  border: 1px solid #0047ab;
+  color: #0047ab;
+  margin-bottom: 6px;
+
+  &.is-skill {
+    border-color: #1a1a1a;
+    color: #1a1a1a;
+  }
+}
+
+.rit-practice-card__title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.rit-practice-card__actions {
+  display: flex;
+  gap: 4px;
+}
+
+.rit-practice-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rit-practice-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: #888888;
+}
+
+.rit-practice-stage {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #1a1a1a;
+}
+
+.rit-practice-next {
+  padding: 10px 12px;
+  background: rgba(0, 71, 171, 0.045);
+  border-left: 2px solid #0047ab;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rit-practice-next__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  color: #0047ab;
+}
+
+.rit-practice-next__text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #1a1a1a;
+}
+
+.rit-practice-notes {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #666666;
+}
+
+.rit-practice-log {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rit-practice-log__add {
+  display: flex;
+  align-items: center;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: #fafafa;
+
+  input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 7px 10px;
+    font-size: 12px;
+    color: #1a1a1a;
+    outline: none;
+  }
+}
+
+.rit-practice-log__btn {
+  border: none;
+  border-left: 1px solid rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+  color: #0047ab;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  &:hover {
+    background: #0047ab;
+    color: #ffffff;
+  }
+}
+
+.rit-practice-milestones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rit-practice-milestone {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #333333;
+
+  &:hover .rit-practice-milestone__del {
+    opacity: 0.7;
+  }
+}
+
+.rit-practice-milestone__date {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  color: #0047ab;
+  flex-shrink: 0;
+}
+
+.rit-practice-milestone__text {
+  flex: 1;
+}
+
+.rit-practice-milestone__del {
+  border: none;
+  background: transparent;
+  color: #888888;
+  padding: 2px;
+  cursor: pointer;
+  opacity: 0.2;
+
+  &:hover {
+    opacity: 1 !important;
+    color: #ef4444;
+  }
+}

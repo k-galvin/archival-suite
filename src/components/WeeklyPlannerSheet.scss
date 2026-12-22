@@ -665,3 +665,167 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* ── Rhythm Stamps Tray ─────────────────────────────────────────────────────── */
+.weekly-sheet__text-btn.is-active {
+  border-color: var(--accent-blue, #0047ab);
+  color: var(--accent-blue, #0047ab);
+  background: rgba(0, 71, 171, 0.06);
+}
+
+.weekly-stamps {
+  padding: 12px 24px 14px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  background: rgba(255, 255, 255, 0.88);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+
+  @media (max-width: 768px) {
+    padding: 10px 16px 12px;
+  }
+}
+
+.weekly-stamps__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.weekly-stamps__label-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.weekly-stamps__kicker {
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  color: var(--accent-blue, #0047ab);
+}
+
+.weekly-stamps__hint {
+  font-size: 13px;
+  color: var(--text-medium-gray, #666666);
+}
+
+.weekly-stamps__days {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.weekly-stamps__day-pill {
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+  color: var(--text-medium-gray, #666666);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  padding: 3px 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover {
+    border-color: var(--accent-blue, #0047ab);
+    color: var(--accent-blue, #0047ab);
+  }
+
+  &.is-selected {
+    background: var(--accent-blue, #0047ab);
+    border-color: var(--accent-blue, #0047ab);
+    color: #ffffff;
+  }
+}
+
+.weekly-stamps__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.weekly-stamps__chip-wrap {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: #fcfbf7;
+  transition: border-color 0.15s ease, background 0.15s ease;
+
+  &:hover {
+    border-color: rgba(0, 71, 171, 0.45);
+    background: rgba(0, 71, 171, 0.04);
+
+    .weekly-stamps__chip-del {
+      opacity: 0.7;
+    }
+  }
+}
+
+.weekly-stamps__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  color: var(--text-black, #1a1a1a);
+  font-size: 11.5px;
+  padding: 4px 6px 4px 8px;
+  cursor: pointer;
+
+  svg {
+    color: var(--accent-blue, #0047ab);
+    flex-shrink: 0;
+  }
+}
+
+.weekly-stamps__chip-del {
+  border: none;
+  background: transparent;
+  color: var(--text-light-gray, #888888);
+  padding: 4px 6px 4px 2px;
+  cursor: pointer;
+  opacity: 0.25;
+  display: inline-flex;
+  align-items: center;
+  transition: opacity 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    opacity: 1 !important;
+    color: var(--error-red, #ef4444);
+  }
+}
+
+.weekly-stamps__add-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.18);
+  padding: 2px 4px;
+}
+
+.weekly-stamps__add-input {
+  border: none;
+  background: transparent;
+  font-size: 11.5px;
+  color: var(--text-black, #1a1a1a);
+  width: 120px;
+  outline: none;
+
+  &::placeholder {
+    color: var(--text-light-gray, #888888);
+  }
+}
+
+.weekly-stamps__add-btn {
+  border: 1px solid var(--accent-blue, #0047ab);
+  background: var(--accent-blue, #0047ab);
+  color: #ffffff;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  padding: 2px 6px;
+  cursor: pointer;
+}

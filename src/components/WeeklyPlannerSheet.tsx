@@ -8,21 +8,28 @@ import {
   RotateCcw,
   Plus,
   GripVertical,
+  Sparkles,
 } from 'lucide-react';
 import {
   WEEK_DAYS,
   WeekDayKey,
   WeeklySheet,
+  RhythmStamp,
   createEmptyDays,
+  deleteRhythmStampCloud,
+  fetchRhythmStampsCloud,
   fetchWeeklySheetCloud,
   formatIsoDate,
   formatWeekRangeLabel,
   getDateForDayOffset,
   getMondayIso,
   makeItemId,
+  readLocalRhythmStamps,
   readLocalWeeklySheet,
   shiftWeekIso,
+  upsertRhythmStampCloud,
   upsertWeeklySheetCloud,
+  writeLocalRhythmStamps,
   writeLocalWeeklySheet,
 } from '../lib/weeklySheets';
 import './WeeklyPlannerSheet.scss';
@@ -56,6 +63,14 @@ export const WeeklyPlannerSheet: React.FC<WeeklyPlannerSheetProps> = ({
   });
   const [syncState, setSyncState] = useState<'idle' | 'saving' | 'saved' | 'local'>('idle');
   const [confirmClear, setConfirmClear] = useState(false);
+  const [stampsOpen, setStampsOpen] = useState(false);
+  const [stamps, setStamps] = useState<RhythmStamp[]>(() => readLocalRhythmStamps());
+  const [newStampLabel, setNewStampLabel] = useState('');
+  const [stampTargetDay, setStampTargetDay] = useState<WeekDayKey>(() => {
+    const dayMap: WeekDayKey[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+    return dayMap[new Date().getDay()] || 'mon';
+  });
+  const [recentStampFeedback, setRecentStampFeedback] = useState<string | null>(null);
   const [dragArmedId, setDragArmedId] = useState<string | null>(null);
   const [dragging, setDragging] = useState<{ dayKey: WeekDayKey; itemId: string } | null>(null);
   const [dropTarget, setDropTarget] = useState<{
@@ -95,6 +110,12 @@ export const WeeklyPlannerSheet: React.FC<WeeklyPlannerSheetProps> = ({
       } else {
         setSyncState('idle');
       }
+    });
+
+    fetchRhythmStampsCloud().then((remoteStamps) => {
+      if (cancelled || !remoteStamps) return;
+      setStamps(remoteStamps);
+      writeLocalRhythmStamps(remoteStamps);
     });
 
     return () => {
@@ -168,6 +189,56 @@ export const WeeklyPlannerSheet: React.FC<WeeklyPlannerSheetProps> = ({
       },
     }));
     setDrafts((prev) => ({ ...prev, [dayKey]: '' }));
+  };
+
+  const handleApplyStamp = (label: string, dayKey: WeekDayKey = stampTargetDay) => {
+    const clean = label.trim();
+    if (!clean) return;
+    mutateSheet((prev) => ({
+      ...prev,
+      days: {
+        ...prev.days,
+        [dayKey]: {
+          ...prev.days[dayKey],
+          items: [...prev.days[dayKey].items, { id: makeItemId(), text: clean, done: false }],
+        },
+      },
+    }));
+    const dayMeta = WEEK_DAYS.find((d) => d.key === dayKey);
+    setRecentStampFeedback(`Stamped "${clean}" → ${dayMeta?.short || dayKey.toUpperCase()}`);
+    window.setTimeout(() => {
+      setRecentStampFeedback((prev) =>
+        prev === `Stamped "${clean}" → ${dayMeta?.short || dayKey.toUpperCase()}` ? null : prev
+      );
+    }, 1800);
+  };
+
+  const handleAddCustomStamp = (e: React.FormEvent) => {
+    e.preventDefault();
+    const label = newStampLabel.trim();
+    if (!label) return;
+    const stamp: RhythmStamp = {
+      id: `stamp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      label,
+      category: 'movement',
+      sortOrder: stamps.length,
+    };
+    const next = [...stamps, stamp];
+    setStamps(next);
+    writeLocalRhythmStamps(next);
+    setNewStampLabel('');
+    if (session) {
+      upsertRhythmStampCloud(stamp);
+    }
+  };
+
+  const handleRemoveStamp = (id: string) => {
+    const next = stamps.filter((s) => s.id !== id);
+    setStamps(next);
+    writeLocalRhythmStamps(next);
+    if (session) {
+      deleteRhythmStampCloud(id);
+    }
   };
 
   const handleToggleItemDone = (dayKey: WeekDayKey, itemId: string) => {
@@ -433,6 +504,17 @@ export const WeeklyPlannerSheet: React.FC<WeeklyPlannerSheetProps> = ({
             </div>
 
             <div className="weekly-sheet__header-actions">
+              <button
+                type="button"
+                className={`weekly-sheet__text-btn font-mono ${stampsOpen ? 'is-active' : ''}`}
+                onClick={() => setStampsOpen((v) => !v)}
+                title="Toggle 2027 Rhythm Stamps tray"
+                aria-expanded={stampsOpen}
+              >
+                <Sparkles size={12} />
+                <span>RHYTHM STAMPS</span>
+              </button>
+
               {hasAnyContent && !confirmClear && (
                 <button
                   type="button"
@@ -475,6 +557,77 @@ export const WeeklyPlannerSheet: React.FC<WeeklyPlannerSheetProps> = ({
             </div>
           </div>
         </header>
+
+        {/* Collapsible Rhythm Stamps Tray */}
+        {stampsOpen && (
+          <section className="weekly-stamps" aria-label="Rhythm Stamps">
+            <div className="weekly-stamps__top">
+              <div className="weekly-stamps__label-wrap">
+                <span className="weekly-stamps__kicker font-mono">RHYTHM STAMPS</span>
+                <span className="weekly-stamps__hint font-editorial">
+                  {recentStampFeedback || 'Tap a stamp to add to the selected day'}
+                </span>
+              </div>
+
+              <div className="weekly-stamps__days" role="group" aria-label="Target day for stamps">
+                {WEEK_DAYS.map((d) => (
+                  <button
+                    key={d.key}
+                    type="button"
+                    className={`weekly-stamps__day-pill font-mono ${
+                      stampTargetDay === d.key ? 'is-selected' : ''
+                    }`}
+                    onClick={() => setStampTargetDay(d.key)}
+                    title={`Stamp to ${d.label}`}
+                  >
+                    {d.short}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="weekly-stamps__chips">
+              {stamps.map((stamp) => (
+                <div key={stamp.id} className="weekly-stamps__chip-wrap">
+                  <button
+                    type="button"
+                    className="weekly-stamps__chip"
+                    onClick={() => handleApplyStamp(stamp.label)}
+                    title={`Add "${stamp.label}" to ${stampTargetDay.toUpperCase()}`}
+                  >
+                    <Plus size={10} />
+                    <span>{stamp.label}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="weekly-stamps__chip-del"
+                    onClick={() => handleRemoveStamp(stamp.id)}
+                    aria-label={`Remove "${stamp.label}" stamp`}
+                    title="Remove stamp"
+                  >
+                    <X size={9} />
+                  </button>
+                </div>
+              ))}
+
+              <form className="weekly-stamps__add-form" onSubmit={handleAddCustomStamp}>
+                <input
+                  type="text"
+                  className="weekly-stamps__add-input"
+                  placeholder="+ Custom stamp..."
+                  value={newStampLabel}
+                  onChange={(e) => setNewStampLabel(e.target.value)}
+                  aria-label="Create custom rhythm stamp"
+                />
+                {newStampLabel.trim() && (
+                  <button type="submit" className="weekly-stamps__add-btn font-mono">
+                    ADD
+                  </button>
+                )}
+              </form>
+            </div>
+          </section>
+        )}
 
         {/* Mon–Sun one-view stationery grid */}
         <div className="weekly-sheet__grid">

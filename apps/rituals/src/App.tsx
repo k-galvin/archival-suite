@@ -20,6 +20,7 @@ import {
   MOVEMENT_ENERGY_LABELS,
   MOVEMENT_SITUATIONS,
   PROTOCOL_CATEGORIES,
+  SEED_PRACTICES,
   formatJoySlotLabel,
   parseJoySlots,
   type DayKey,
@@ -28,6 +29,7 @@ import {
   type MovementEnergy,
   type RitualJoy,
   type RitualMovement,
+  type RitualPractice,
   type RitualProtocol,
   type WeekDayPlan,
 } from './types';
@@ -40,18 +42,22 @@ import {
 import {
   deleteJoyCloud,
   deleteMovementCloud,
+  deletePracticeCloud,
   deleteProtocolCloud,
   fetchAllRitualsCloud,
+  fetchPracticesCloud,
   readLocal,
   upsertJoyCloud,
   upsertMovementCloud,
+  upsertPracticeCloud,
   upsertProtocolCloud,
   upsertWeekDayCloud,
   writeLocal,
 } from './db';
+import { PracticesView } from './PracticesView';
 import './rituals.scss';
 
-type ActiveTab = 'protocols' | 'movement' | 'joy';
+type ActiveTab = 'protocols' | 'movement' | 'practices' | 'joy';
 type DurationBucket = 'all' | 'short' | 'medium' | 'long';
 
 function getTodayKey(): DayKey {
@@ -136,6 +142,10 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
     readLocal('movements', SEED_MOVEMENTS)
   );
   const [joys, setJoys] = useState<RitualJoy[]>(() => readLocal('joys', SEED_JOYS));
+  const [practices, setPractices] = useState<RitualPractice[]>(() =>
+    readLocal('practices', SEED_PRACTICES)
+  );
+  const [practiceComposerTrigger, setPracticeComposerTrigger] = useState(0);
   const [weekPlan, setWeekPlan] = useState<WeekDayPlan[]>(() =>
     readLocal('week', EMPTY_WEEK_PLAN)
   );
@@ -241,6 +251,12 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
           await Promise.all(localWeek.map((d) => upsertWeekDayCloud(d)));
         }
       }
+    });
+
+    fetchPracticesCloud().then((remotePractices) => {
+      if (!mounted || !remotePractices) return;
+      setPractices(remotePractices);
+      writeLocal('practices', remotePractices);
     });
     return () => {
       mounted = false;
@@ -559,6 +575,25 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
     setSpotlightJoy(picked);
   };
 
+  const handleSavePractice = (p: RitualPractice) => {
+    setPractices((prev) => {
+      const exists = prev.some((x) => x.id === p.id);
+      const next = exists ? prev.map((x) => (x.id === p.id ? p : x)) : [...prev, p];
+      writeLocal('practices', next);
+      return next;
+    });
+    upsertPracticeCloud(p);
+  };
+
+  const handleDeletePractice = (id: string) => {
+    setPractices((prev) => {
+      const next = prev.filter((x) => x.id !== id);
+      writeLocal('practices', next);
+      return next;
+    });
+    deletePracticeCloud(id);
+  };
+
   const openContextualAdd = () => {
     if (activeTab === 'protocols') {
       setEditingProtocol(null);
@@ -566,6 +601,8 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
     } else if (activeTab === 'movement') {
       setEditingMovement(null);
       setIsMovementFormOpen(true);
+    } else if (activeTab === 'practices') {
+      setPracticeComposerTrigger((n) => n + 1);
     } else {
       setEditingJoy(null);
       setIsJoyFormOpen(true);
@@ -596,7 +633,9 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                   ? 'Add Protocol'
                   : activeTab === 'movement'
                     ? 'Add Routine'
-                    : 'Add Idea'}
+                    : activeTab === 'practices'
+                      ? 'Add Practice'
+                      : 'Add Idea'}
               </span>
             </button>
           </div>
@@ -616,6 +655,13 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
                 onClick={() => setActiveTab('movement')}
               >
                 Movement <span className="rit-tab__count">{movements.length}</span>
+              </button>
+              <button
+                type="button"
+                className={`rit-tab ${activeTab === 'practices' ? 'is-active' : ''}`}
+                onClick={() => setActiveTab('practices')}
+              >
+                Practices &amp; Skills <span className="rit-tab__count">{practices.length}</span>
               </button>
               <button
                 type="button"
@@ -1414,6 +1460,16 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
               </div>
             )}
           </section>
+        )}
+
+        {/* ── TAB 4: PRACTICES & SKILLS ────────────────────── */}
+        {activeTab === 'practices' && (
+          <PracticesView
+            practices={practices}
+            onSavePractice={handleSavePractice}
+            onDeletePractice={handleDeletePractice}
+            composerTrigger={practiceComposerTrigger}
+          />
         )}
       </main>
 
