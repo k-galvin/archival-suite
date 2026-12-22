@@ -1,5 +1,6 @@
 import { parseRecipeFromTextFallback, parseWithGemini, extractTimerMinutes } from '../apps/recipes/src/lib/parser';
 import type { Ingredient, InstructionStep } from '../apps/recipes/src/types/recipe';
+import { isSafePublicHttpUrl, requireOwnerAuth } from './_auth';
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -90,12 +91,15 @@ function isInstructionPhaseHeader(line: string): boolean {
 }
 
 export async function POST(req: Request): Promise<Response> {
+  const authError = await requireOwnerAuth(req);
+  if (authError) return authError;
+
   try {
     const { url, geminiKey } = (await req.json()) as { url?: string; geminiKey?: string };
     const effectiveGeminiKey = geminiKey || process.env.GEMINI_API_KEY;
 
-    if (!url || typeof url !== 'string') {
-      return jsonResponse({ error: 'A valid URL is required' }, 400);
+    if (!url || typeof url !== 'string' || !isSafePublicHttpUrl(url)) {
+      return jsonResponse({ error: 'A valid public HTTP(S) URL is required' }, 400);
     }
 
     const response = await fetch(url, {

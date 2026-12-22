@@ -1,5 +1,6 @@
 import type { Recipe } from '../apps/recipes/src/types/recipe';
 import { generateLocalSuggestion } from '../apps/recipes/src/lib/parser';
+import { requireOwnerAuth } from './_auth';
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -9,6 +10,9 @@ function jsonResponse(body: unknown, status = 200): Response {
 }
 
 export async function POST(req: Request): Promise<Response> {
+  const authError = await requireOwnerAuth(req);
+  if (authError) return authError;
+
   try {
     const { prompt, recipes, apiKey } = (await req.json()) as {
       prompt?: string;

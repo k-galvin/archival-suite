@@ -10,6 +10,7 @@ import {
 import { getAuthSession, onAuthStateChange } from '@archival/supabase';
 import { SuiteHomeView } from './components/SuiteHomeView';
 import { SuiteAuthModal } from './components/SuiteAuthModal';
+import { SuiteLoginGate } from './components/SuiteLoginGate';
 import './App.scss';
 
 const ClosetApp = lazy(() =>
@@ -93,15 +94,22 @@ export const App: React.FC = () => {
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
   const isReadOnlyShare = new URLSearchParams(window.location.search).has('guide');
 
   useEffect(() => {
     let mounted = true;
     getAuthSession().then((s) => {
-      if (mounted) setSession(s);
+      if (mounted) {
+        setSession(s);
+        setAuthChecked(true);
+      }
     });
     const unsub = onAuthStateChange((s) => {
-      if (mounted) setSession(s);
+      if (mounted) {
+        setSession(s);
+        setAuthChecked(true);
+      }
     });
     return () => {
       mounted = false;
@@ -150,6 +158,20 @@ export const App: React.FC = () => {
     activeApp === 'home'
       ? 'INDEX'
       : activeVolumeObj?.name.toUpperCase() || 'SUITE';
+
+  // Hard auth gate: everything except shared Field Guide links (?guide=...) requires login.
+  if (!isReadOnlyShare) {
+    if (!authChecked) {
+      return (
+        <div className="suite-loading" style={{ minHeight: '100dvh' }}>
+          <span className="suite-loading__dot" />
+        </div>
+      );
+    }
+    if (!session) {
+      return <SuiteLoginGate />;
+    }
+  }
 
   return (
     <div className="suite-shell">

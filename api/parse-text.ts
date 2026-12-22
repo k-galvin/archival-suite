@@ -1,4 +1,5 @@
 import { parseWithGemini, parseRecipeFromTextFallback } from '../apps/recipes/src/lib/parser';
+import { requireOwnerAuth } from './_auth';
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -8,6 +9,9 @@ function jsonResponse(body: unknown, status = 200): Response {
 }
 
 export async function POST(req: Request): Promise<Response> {
+  const authError = await requireOwnerAuth(req);
+  if (authError) return authError;
+
   try {
     const { text, apiKey } = (await req.json()) as { text?: string; apiKey?: string };
     if (!text || typeof text !== 'string') {

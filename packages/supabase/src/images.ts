@@ -103,3 +103,124 @@ export const uploadCompressedImage = async (
     };
   }
 };
+
+
+// ── Private Storage Signed-URL Resolution ────────────────────────────────────
+
+const PRIVATE_BUCKETS = new Set([
+  'closet-images',
+  'item-photos',
+  'mise-images',
+  'beauty-images',
+  'media-covers',
+  'beauty-private-logs',
+]);
+
+const STORAGE_PUBLIC_RE =
+  /^https:\/\/[^/]+\/storage\/v1\/object\/public\/([^/]+)\/([^?#]+)/i;
+const STORAGE_SIGN_RE =
+  /^https:\/\/[^/]+\/storage\/v1\/object\/sign\/([^/]+)\/([^?#]+)/i;
+
+const signedUrlCache = new Map<string, { url: string; expiresAt: number }>();
+
+/**
+ * Converts a temporary signed URL back into its canonical storage URL before saving to Postgres,
+ * so expiring JWT tokens are never persisted in the database.
+ */
+export function toCanonicalStorageUrl(url: string | null | undefined): string {
+  if (!url) return '';
+  const trimmed = url.trim();
+  if (trimmed.startsWith('data:')) return '';
+  const m = trimmed.match(STORAGE_SIGN_RE);
+  if (m) {
+    const [, bucket, rawPath] = m;
+    const origin = new URL(trimmed).origin;
+    if (bucket === 'beauty-private-logs') {
+      return `private:${decodeURIComponent(rawPath)}`;
+    }
+    return `${origin}/storage/v1/object/public/${bucket}/${rawPath}`;
+  }
+  return trimmed;
+}
+
+function parsePrivateRef(url: string): { bucket: string; path: string } | null {
+  if (!url) return null;
+  if (url.startsWith('private:')) {
+    return { bucket: 'beauty-private-logs', path: url.slice('private:'.length) };
+  }
+  const pubMatch = url.match(STORAGE_PUBLIC_RE);
+  if (pubMatch && PRIVATE_BUCKETS.has(pubMatch[1])) {
+    return { bucket: pubMatch[1], path: decodeURIComponent(pubMatch[2]) };
+  }
+  return null;
+}
+
+/**
+ * Batch-resolves any private Supabase Storage URLs into authenticated 1-hour signed URLs.
+ * Non-private URLs (e.g. external posters, field-guide-photos) are returned unchanged.
+ */
+export async function signPrivateStorageUrls(
+  urls: (string | null | undefined)[]
+): Promise<Map<string, string>> {
+  const result = new Map<string, string>();
+  const now = Date.now();
+  const byBucket = new Map<string, { rawUrl: string; path: string }[]>();
+
+  for (const raw of urls) {
+    if (!raw || result.has(raw)) continue;
+    const ref = parsePrivateRef(raw);
+    if (!ref) {
+      result.set(raw, raw);
+      continue;
+    }
+    const cacheKey = `${ref.bucket}/${ref.path}`;
+    const cached = signedUrlCache.get(cacheKey);
+    if (cached && cached.expiresAt > now + 60_000) {
+      result.set(raw, cached.url);
+      continue;
+    }
+    const list = byBucket.get(ref.bucket) || [];
+    list.push({ rawUrl: raw, path: ref.path });
+    byBucket.set(ref.bucket, list);
+  }
+
+  if (byBucket.size === 0) return result;
+
+  const client = await getAuthenticatedClient();
+  if (!client) return result;
+
+  await Promise.all(
+    Array.from(byBucket.entries()).map(async ([bucket, entries]) => {
+      // Deduplicate paths within this bucket
+      const uniquePaths = Array.from(new Set(entries.map((e) => e.path)));
+      // Chunk into batches of 100 to stay well within Supabase limits
+      for (let i = 0; i < uniquePaths.length; i += 100) {
+        const chunk = uniquePaths.slice(i, i + 100);
+        const { data } = await client.storage.from(bucket).createSignedUrls(chunk, 3600);
+        if (!Array.isArray(data)) continue;
+        const pathToSigned = new Map<string, string>();
+        for (const row of data) {
+          if (row.path && row.signedUrl) {
+            pathToSigned.set(row.path, row.signedUrl);
+            signedUrlCache.set(`${bucket}/${row.path}`, {
+              url: row.signedUrl,
+              expiresAt: now + 3500_000,
+            });
+          }
+        }
+        for (const entry of entries) {
+          const signed = pathToSigned.get(entry.path);
+          if (signed) result.set(entry.rawUrl, signed);
+        }
+      }
+    })
+  );
+
+  return result;
+}
+
+export async function signPrivateStorageUrl(url: string | null | undefined): Promise<string> {
+  if (!url) return '';
+  const map = await signPrivateStorageUrls([url]);
+  return map.get(url) || url;
+}

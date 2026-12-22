@@ -136,12 +136,12 @@ export const RitualsApp: React.FC<RitualsAppProps> = ({ embedded = false }) => {
   const [activeTab, setActiveTab] = useState<ActiveTab>('protocols');
 
   const [protocols, setProtocols] = useState<RitualProtocol[]>(() =>
-    readLocal('protocols', SEED_PROTOCOLS)
+    readLocal('protocols', [])
   );
   const [movements, setMovements] = useState<RitualMovement[]>(() =>
-    readLocal('movements', SEED_MOVEMENTS)
+    readLocal('movements', [])
   );
-  const [joys, setJoys] = useState<RitualJoy[]>(() => readLocal('joys', SEED_JOYS));
+  const [joys, setJoys] = useState<RitualJoy[]>(() => readLocal('joys', []));
   const [practices, setPractices] = useState<RitualPractice[]>(() =>
     readLocal('practices', SEED_PRACTICES)
   );

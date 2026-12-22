@@ -1,3 +1,5 @@
+import { requireOwnerAuth } from './_auth';
+
 export interface MediaSearchResult {
   externalId: string;
   mediaType: 'movie' | 'tv';
@@ -236,6 +238,9 @@ async function searchTVMazeShows(query: string): Promise<MediaSearchResult[]> {
 }
 
 export async function GET(req: Request): Promise<Response> {
+  const authError = await requireOwnerAuth(req);
+  if (authError) return authError;
+
   try {
     const { searchParams } = new URL(req.url);
     const q = (searchParams.get('q') || '').trim();

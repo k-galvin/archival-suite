@@ -75,8 +75,52 @@ export const signInWithEmailPassword = async (
 
 export const signOutSupabase = async (): Promise<void> => {
   const client = getSupabaseClient();
-  if (!client) return;
-  await client.auth.signOut();
+  if (client) {
+    await client.auth.signOut();
+  }
+  clearAllLocalCaches();
+};
+
+/**
+ * Wipes cached personal data from localStorage, sessionStorage, and IndexedDB on sign-out.
+ */
+export const clearAllLocalCaches = (): void => {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && (k.startsWith('archival_') || k.startsWith('mise_') || k.startsWith('closet_'))) {
+          keysToRemove.push(k);
+        }
+      }
+      keysToRemove.forEach((k) => localStorage.removeItem(k));
+    }
+  } catch {
+    // ignore
+  }
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.clear();
+    }
+  } catch {
+    // ignore
+  }
+  try {
+    if (typeof indexedDB !== 'undefined') {
+      ['archival_closet_db', 'archival-beauty-v1', 'archival_travel_db', 'archival_books_db', 'archival_cinema_db'].forEach(
+        (name) => {
+          try {
+            indexedDB.deleteDatabase(name);
+          } catch {
+            // ignore
+          }
+        }
+      );
+    }
+  } catch {
+    // ignore
+  }
 };
 
 export const onAuthStateChange = (

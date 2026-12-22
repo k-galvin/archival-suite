@@ -1,4 +1,9 @@
-import { getAuthSession, getSupabaseClient } from '@archival/supabase';
+import {
+  getAuthSession,
+  getSupabaseClient,
+  signPrivateStorageUrls,
+  toCanonicalStorageUrl,
+} from '@archival/supabase';
 import type { RecordEntry, RecordStatus } from './types';
 
 const LS_KEY = 'archival_records_entries_v1';
@@ -60,7 +65,9 @@ export async function fetchRecordsCloud(): Promise<RecordEntry[] | null> {
       .order('release_year', { ascending: false, nullsFirst: false });
 
     if (error || !data) return null;
-    return data.map(mapRecordRow);
+    const entries = data.map(mapRecordRow);
+    const signed = await signPrivateStorageUrls(entries.map((e) => e.coverUrl));
+    return entries.map((e) => ({ ...e, coverUrl: signed.get(e.coverUrl) || e.coverUrl }));
   } catch {
     return null;
   }
@@ -81,7 +88,7 @@ export async function upsertRecordCloud(entry: RecordEntry): Promise<boolean> {
     release_year: entry.releaseYear,
     genre: entry.genre.trim(),
     status: entry.status,
-    cover_url: entry.coverUrl.trim(),
+    cover_url: toCanonicalStorageUrl(entry.coverUrl),
     spotify_url: entry.spotifyUrl.trim(),
     moods: entry.moods,
     favorite_tracks: entry.favoriteTracks.trim(),
