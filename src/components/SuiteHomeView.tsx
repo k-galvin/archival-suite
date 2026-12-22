@@ -1,8 +1,7 @@
-import React, { useMemo, useState } from 'react';
-import { Lock, CheckCircle2, ArrowUpRight, Calendar } from 'lucide-react';
+import React, { useState } from 'react';
+import { Lock, CheckCircle2, ArrowUpRight } from 'lucide-react';
 import { Session } from '@supabase/supabase-js';
 import { ARCHIVAL_VOLUMES, SuiteAppId } from '@archival/ui';
-import { formatWeekRangeLabel, getMondayIso } from '../lib/weeklySheets';
 import { WeeklyPlannerSheet } from './WeeklyPlannerSheet';
 import './SuiteHomeView.scss';
 
@@ -30,7 +29,6 @@ export const SuiteHomeView: React.FC<SuiteHomeViewProps> = ({
   onCloseWeekly,
 }) => {
   const [hoveredSection, setHoveredSection] = useState<string | null>(null);
-  const currentWeekRange = useMemo(() => formatWeekRangeLabel(getMondayIso(new Date())), []);
 
   return (
     <div className="suite-home-flatlay">
@@ -54,21 +52,6 @@ export const SuiteHomeView: React.FC<SuiteHomeViewProps> = ({
       </div>
 
       <nav className="suite-home-flatlay__mobile-index" aria-label="Archival Volumes">
-        <button
-          type="button"
-          className="suite-home-flatlay__mobile-week-pill"
-          onClick={onOpenWeekly}
-        >
-          <span className="suite-home-flatlay__mobile-week-left">
-            <Calendar size={13} />
-            <span className="font-mono">THIS WEEK</span>
-          </span>
-          <span className="suite-home-flatlay__mobile-week-range font-editorial">
-            {currentWeekRange}
-          </span>
-          <ArrowUpRight size={14} className="suite-home-flatlay__mobile-week-arrow" />
-        </button>
-
         {MOBILE_VOLUMES.map((item) => (
           <button
             key={item.id}

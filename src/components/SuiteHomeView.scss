@@ -35,50 +35,6 @@
   }
 }
 
-.suite-home-flatlay__mobile-week-pill {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  width: 100%;
-  margin-bottom: 0.75rem;
-  padding: 0.62rem 0.85rem;
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(0, 71, 171, 0.22);
-  cursor: pointer;
-  text-align: left;
-  transition: border-color 0.2s ease, background 0.2s ease;
-
-  &:active {
-    background: rgba(0, 71, 171, 0.06);
-    border-color: var(--accent-blue, #0047ab);
-  }
-}
-
-.suite-home-flatlay__mobile-week-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  color: var(--accent-blue, #0047ab);
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  flex-shrink: 0;
-}
-
-.suite-home-flatlay__mobile-week-range {
-  font-size: 16px;
-  line-height: 1.1;
-  color: var(--text-black, #1a1a1a);
-  flex: 1;
-  text-align: right;
-}
-
-.suite-home-flatlay__mobile-week-arrow {
-  color: var(--accent-blue, #0047ab);
-  flex-shrink: 0;
-}
-
 .suite-home-flatlay__mobile-row {
   display: flex;
   align-items: baseline;
